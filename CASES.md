@@ -1,0 +1,66 @@
+# Rules for writing cases
+
+Read this before writing or changing any case, daily or practice. When a player gets stuck on a clue, fix the clue and add what it taught us here, so all the rules stay in one place.
+
+**The main idea:** the trivia should be instant, and the logic should be the puzzle. If someone has to stop and ask "who?", "where?" or "what?", the clue is wrong.
+
+## People
+
+- Only names nearly everyone knows. Movie, TV, cartoon and storybook characters are great, and so are the most famous people in history.
+- If a friend might ask "who's that?", pick someone else. *Dropped: Tchaikovsky, Phileas Fogg, Maid Marian.*
+- Describe them by the first thing people think of. *Good: "the green ogre", "Luke Skywalker's father". Bad: "the one who melted when she got wet".*
+- Use each person in only one case.
+
+## Places
+
+- Countries, the most famous cities and landmarks, or everyday spots like the post office and the dentist. *Dropped: Santiago, Ibiza, the Catacombs, Kathmandu.*
+- Describe them by the one thing everybody links to them. *Good: "the city with the Eiffel Tower", "the land of kangaroos".*
+- No fun facts and no geography lessons. *Dropped: "the home of gummy bears", "the home of IKEA", "the city with the Red Sox".*
+- Repeating a famous place in another case is better than using one people don't know.
+
+## Weapons
+
+- Harmless, silly, everyday things: a rubber duck, a pancake, a garden gnome. Never a real weapon.
+- Say what it's for or what it looks like. *Good: "the weapon you peel".*
+
+## Keep it PG
+
+- No characters from R-rated movies or shows for grown-ups. *Dropped: The Simpsons, the Terminator, the Joker, Forrest Gump, Mrs. Doubtfire.*
+- No gambling, drinking, drugs or anything crude. *Dropped: Las Vegas, the casino, Oktoberfest.*
+- Fine to use: Harry Potter, James Bond, Jack Sparrow, superheroes, and classic monsters like Dracula.
+
+## Clues
+
+- Never use a name that's on one of the case's own tiles. *Bad: "nowhere near a dentist" for the dentist.*
+- **No pairs that look too obvious.** Don't put two things in a case that seem to belong together, unless a clue says outright where one of them goes. If the pair is right, people guess it without any logic. If it's wrong, it's a trap. *Dropped: the icicle and the North Pole, King Kong and the Empire State Building, Paddington and London.*
+- **"Nowhere near" clues** must rule out one place, and it must be clear which. *Good: "nowhere near a taco stand" for Mexico. Bad: "nowhere near Ecuador" for the Galápagos.*
+- **Group clues,** like "in Europe" or "in a city", must be obvious for all three places: the two that count and the one that doesn't.
+  - *Dropped from Europe: Reykjavik and Moscow.*
+  - Don't mix a group clue with an everyday spot that could be anywhere. An ice rink could be in Europe too.
+- Keep each clue under about 80 characters so it fits on small phones.
+
+## Shape and difficulty
+
+- Three suspects, three weapons and three places. Four took too long.
+- Four clues, then a last one that says where Sirius was found.
+- About the same difficulty every day. No harder days, and no hints.
+- Each suspect has a different weapon and a different place.
+
+## Check every case before it goes in
+
+These can be checked by code:
+
+- [ ] There's exactly one solution.
+- [ ] Every clue is needed: take any one away and the killer or their weapon is no longer certain.
+- [ ] No clue contains a name from its own tiles.
+- [ ] No person appears in two cases.
+- [ ] Everything fits on a 320px-wide phone.
+
+These need a person to read the case:
+
+- [ ] Would a friend know every name and place right away?
+- [ ] Do any two tiles look like they belong together?
+- [ ] Are the group and "nowhere near" clues obvious?
+- [ ] Is it all PG?
+
+How a case is written in code is explained at the top of `cases.js`.

@@ -10,9 +10,9 @@ Unticked items aren't built yet. The game works fine as a single page for now, s
 
 ## The name
 
-The game used to be called "Curiosity Killed the Cat". Everything now says "Who Killed Sirius the Cat?", including the repo and the web address.
+The game used to be called "Curiosity Killed the Cat". Everything now says "Who Killed Sirius the Cat?", including the repo, the web address and the Supabase project.
 
-- [ ] Rename the Supabase project to match (Project Settings, General). Only we can see that name, and nothing breaks either way.
+The old repo, `curiosity-killed-the-cat`, only sends people from the old address to the new one. Don't delete it while old links might still be used.
 
 Leave the `cktc-` names in the code alone. They're where players' progress is saved, so changing them would wipe it.
 

@@ -6,7 +6,7 @@ Unticked items aren't built yet. The game works fine as a single page for now, s
 
 ## Before launch
 
-- [ ] Decide whether to keep test mode (`?test`), which has the "Skip case" button. Regular players never see it.
+- [ ] Decide whether to keep test mode (`?test`), which has the "Skip" button. Regular players never see it.
 
 ## The name
 

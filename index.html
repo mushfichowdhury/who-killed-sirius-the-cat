@@ -53,7 +53,7 @@ section{flex:1;display:flex;flex-direction:column;min-height:0}
 #demo .chip.glow{box-shadow:0 0 0 3px var(--y)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* only shown with ?test */
-#skipbox{position:relative;height:0;z-index:3}#skip{position:absolute;right:8px;bottom:4px;font:400 16px/1 Sofia,sans-serif;color:#15110d;background:none;border:0;text-decoration:underline;text-underline-offset:3px;padding:9px 8px;cursor:pointer}
+#skipbox{position:relative;height:0;z-index:3}#skip{position:absolute;left:8px;bottom:4px;font:400 16px/1 Sofia,sans-serif;color:#15110d;background:none;border:0;text-decoration:underline;text-underline-offset:3px;padding:9px 8px;cursor:pointer}
 #top{display:flex;align-items:center;gap:10px;padding:10px 14px 0;font:400 20px/1 Lond,Impact,sans-serif;flex:none}
 #lives,#nine{display:flex;gap:2px}
 #lives{margin-left:auto}#lives svg{width:21px;height:21px}
@@ -113,7 +113,7 @@ section{flex:1;display:flex;flex-direction:column;min-height:0}
 .title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;line-height:1.1;color:#cfc6bb;font-size:16px}.title b{font:900 28px/1 Lond,Impact,sans-serif;color:var(--y)}
 #res p{margin:0 0 8px;font-size:16px;line-height:1.15;min-height:1.15em}#res .next{text-align:center;font-size:18px;margin:0 0 10px}.cd{font-variant-numeric:tabular-nums}#who{text-align:center}
 .links #yb{right:8px}#ready .body{padding:10px 20px calc(16px + env(safe-area-inset-bottom));text-align:center}#ready h2{white-space:nowrap;font:900 clamp(22px,7.5vw,31px)/1 Lond,Impact,sans-serif;color:var(--y);margin:4px 0 8px}#ready p{text-wrap:balance;margin-bottom:10px}#ready p b{color:var(--y)}#ready .go{margin-top:14px}
-.links #hdrill,.links #exit{left:8px}.links #hwear,.links #rh{right:8px}.links #rp{left:8px}
+.links #hdrill,.links #exit{left:8px}.links #hwear,.links #rh,.links #reset{right:8px}.links #rp{left:8px}
 #past h2,#wear h2,#drills h2{font:900 clamp(28px,9vw,40px)/1 Lond,Impact,sans-serif;padding:16px 16px 2px}.sub{padding:0 16px 8px;font-size:17px;line-height:1.2;text-wrap:balance}
 #past .strips,#drills .strips{flex:1;min-height:0;overflow-y:auto;padding:2px 14px 10px;display:flex;flex-direction:column;gap:5px}#drills .strips span{text-align:left;font-size:16px;line-height:1.15;padding:6px 0}#past,#drills{--ch:56px}
 #past .strips button,#drills .strips button{flex:none;display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;background:var(--w);font-size:18px}#past .strips b,#drills .strips b{font:900 24px/1 Lond,Impact,sans-serif;min-width:30px}#past .strips span,#drills .strips span{flex:1}#past .strips em,#drills .strips em{font:400 20px/1 Lond,Impact,sans-serif;font-variant-numeric:tabular-nums;text-decoration:underline;text-underline-offset:4px}
@@ -165,8 +165,9 @@ section{flex:1;display:flex;flex-direction:column;min-height:0}
   <div id="clues"></div>
   <div class="cat" id="pc"></div>
   <div class="links" id="exitbox"><button id="exit" aria-label="Exit practice">Exit</button></div>
+  <div class="links"><button id="reset" aria-label="Reset: untie everything" hidden>Reset</button></div>
   <!-- only shown with ?test -->
-  <div id="skipbox"><button id="skip">Skip case</button></div>
+  <div id="skipbox"><button id="skip" aria-label="Skip case">Skip</button></div>
   <div class="body" id="kb">
     <div id="msg" aria-live="polite"></div>
     <div class="heads" id="heads"><span>Who</span><span>What</span><span>Where</span></div>
@@ -298,7 +299,7 @@ function board(){
 function say(h){$('#msg').innerHTML=`<span>${h}</span>`}
 function clues(){$('#clues').innerHTML=K_().c.map(c=>c.replace(/ \{.*?\}/g,'')).map((c,i)=>`<button data-i="${i}" aria-pressed="${crossed.has(i)}" class="${i===K_().c.length-1?'end ':''}${crossed.has(i)?'x':''}">${c}</button>`).join('');squeeze()}
 function squeeze(){const e=$('#clues'),b=[...e.children],c=getComputedStyle(e),room=e.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom);let q=1;const need=()=>b.reduce((a,p)=>a+p.offsetHeight,0)+(b.length-1)*parseFloat(c.gap);e.style.setProperty('--q',q);while(need()>room&&parseFloat(getComputedStyle(b[0]).fontSize)>13.7){q-=.02;e.style.setProperty('--q',q)}}
-function act(){const s=$('#side'),m=$('#main'),loose=mode==='tie'&&!(sel&&of(sel.c,sel.i));m.className='';m.disabled=false;s.hidden=loose;$('.act').classList.toggle('solo',loose);
+function act(){const s=$('#side'),m=$('#main'),loose=mode==='tie'&&!(sel&&of(sel.c,sel.i));m.className='';m.disabled=false;s.hidden=loose;$('#reset').hidden=!groups.length;$('.act').classList.toggle('solo',loose);
   if(mode==='confirm'){s.innerHTML='Back';m.textContent='Accuse';m.className='red'}
   else if(mode==='pick'){s.innerHTML='Back';m.textContent='Tap the guilty row';m.disabled=true}
   else{s.innerHTML='Cut loose';const f=full().length;m.disabled=!f;m.textContent=f?'I know who did it':'Tie up a full row first'}}
@@ -344,13 +345,15 @@ const clock=()=>{time=Math.max(time,(Date.now()-t0)/1000)},tick=()=>{if(phase===
 setInterval(tick,200);addEventListener('visibilitychange',tick);addEventListener('pagehide',save);
 // Only with ?test. Skipping forgets the case, so it opens fresh next time.
 $('#skipbox').hidden=!TEST;
+// back to an untied board with no clues crossed off; the clock and lives carry on
+$('#reset').onclick=()=>{if(busy)return;groups=[];order=K_().mix.map(a=>[...a]);crossed=new Set;mode='tie';acc=sel=null;tied=false;clues();say('All untied. Tap two things that go together.');draw()};
 $('#exit').onclick=()=>{if(!busy)drills()};
 $('#skip').onclick=()=>{if(!busy){forget(k);start(isDrill(k)?DRILL+(k-DRILL+1)%PRACTICE.length:(k+1)%CASES.length)}};
 function start(i){k=i;firsts=store.get();practice=isDrill(i)||firsts[i]!=null;const n=caseAt(i).w.length,o=practice?null:saved.get()[i],on=!!o&&o.t0>0;
   groups=[];order=caseAt(i).mix.map(a=>[...a]);sel=null;mode='tie';acc=null;crossed=new Set;time=0;wrong=0;first=null;openedOn=today();t0=Date.now();busy=false;phase='play';
   if(on){t0=o.t0;time=o.time||0;wrong=o.wrong||0;first=o.first??null;openedOn=o.on??-1;clock();
     if(Array.isArray(o.groups)&&Array.isArray(o.order)&&o.order.length===3&&o.order.every(a=>a.length===n)){groups=o.groups;order=o.order;crossed=new Set(o.crossed)}}
-  show('play');$('#play').classList.toggle('four',n>3);$('#exitbox').hidden=!isDrill(i);$('#top span').textContent=isDrill(i)?drillName(i):`Case ${i+1}`;tock(true);
+  show('play');$('#play').classList.toggle('four',n>3);$('#exitbox').hidden=!isDrill(i);$('#skip').style.left=isDrill(i)?'56px':'';$('#top span').textContent=isDrill(i)?drillName(i):`Case ${i+1}`;tock(true);
   say(on?'Welcome back. The clock kept running.':Object.keys(firsts).length?'Tap two things that go together.':'Start with the first clue. <b>Tap the two things it ties together.</b>');board();act();clues();look();save()}
 const show=id=>['home','ready','play','end','why','res','past','wear','drills'].forEach(x=>$('#'+x).hidden=x!==id);
 function fit(el,max){const w=el.clientWidth-36;el.querySelectorAll('span').forEach(s=>{if(s.classList.contains('s'))return;s.style.fontSize='100px';s.style.position='absolute';const z=w/s.getBoundingClientRect().width*100;s.style.position='';s.style.fontSize=Math.min(z,max)+'px'})}

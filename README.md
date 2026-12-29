@@ -1,6 +1,6 @@
 # Who Killed Sirius the Cat?
 
-**[Play it here](https://mushfichowdhury.github.io/curiosity-killed-the-cat/)**
+**[Play it here](https://mushfichowdhury.github.io/who-killed-sirius-the-cat/)**
 
 A murder mystery you solve with yarn. The clues never name anyone, so work out who each one means, then tie together the suspect, the weapon and the place.
 

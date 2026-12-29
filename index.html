@@ -113,6 +113,8 @@ section{flex:1;display:flex;flex-direction:column;min-height:0}
 .title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;line-height:1.1;color:#cfc6bb;font-size:16px}.title b{font:900 28px/1 Lond,Impact,sans-serif;color:var(--y)}
 #res p{margin:0 0 8px;font-size:16px;line-height:1.15;min-height:1.15em}#res .next{text-align:center;font-size:18px;margin:0 0 10px}.cd{font-variant-numeric:tabular-nums}#who{text-align:center}
 .links #yb{right:8px}#ready .body{padding:10px 20px calc(16px + env(safe-area-inset-bottom));text-align:center}#ready h2{white-space:nowrap;font:900 clamp(22px,7.5vw,31px)/1 Lond,Impact,sans-serif;color:var(--y);margin:4px 0 8px}#ready p{text-wrap:balance;margin-bottom:10px}#ready p b{color:var(--y)}#ready .go{margin-top:14px}
+#rhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:14px 16px 0;font:400 21px/1 Lond,Impact,sans-serif;white-space:nowrap}#rhead h1{font:900 clamp(32px,11vw,46px)/1 Lond,Impact,sans-serif}
+.rules{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;justify-content:safe center;gap:6px;padding:8px 14px 8px}.rules p.end{background:var(--k);color:var(--y);font-weight:700}#ready .rules p{background:var(--w);margin:0;padding:8px 12px 9px;font-size:18px;line-height:1.24;font-weight:550;text-align:left;text-wrap:pretty}#ready .rules p.end{background:var(--k)}#ready .rules p b{color:inherit;font-weight:800}.rules p:nth-child(odd){transform:rotate(.25deg)}.rules p:nth-child(even){transform:rotate(-.3deg)}.rules mark{white-space:nowrap;background:var(--y);color:var(--k);font-weight:750;padding:1px 5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .links #hdrill,.links #exit{left:8px}.links #hwear,.links #rh,.links #reset{right:8px}.links #rp{left:8px}
 #past h2,#wear h2,#drills h2{font:900 clamp(28px,9vw,40px)/1 Lond,Impact,sans-serif;padding:16px 16px 2px}.sub{padding:0 16px 8px;font-size:17px;line-height:1.2;text-wrap:balance}
 #past .strips,#drills .strips{flex:1;min-height:0;overflow-y:auto;padding:2px 14px 10px;display:flex;flex-direction:column;gap:5px}#drills .strips span{text-align:left;font-size:16px;line-height:1.15;padding:6px 0}#past,#drills{--ch:56px}
@@ -139,6 +141,9 @@ section{flex:1;display:flex;flex-direction:column;min-height:0}
 @media(max-width:370px){#top #pts{min-width:0;font-size:25px}#top #lives svg{width:16px;height:16px}#top #lives{gap:0}#top{gap:7px;padding-left:10px;padding-right:10px;font-size:18px}#lives{gap:1px}#lives svg{width:19px;height:19px}}
 @media(max-width:350px){.chip{font-size:17px}.two .go{font-size:21px}.act button{font-size:20px}}
 @media(max-height:720px){#app{--ch:84px}#home{--ch:66px}#home p{margin-bottom:0}#demo{margin-bottom:9px}#dclue{margin-top:7px}#home .go{margin-top:12px}#home .body{padding-top:2px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}#clues{gap:4px;padding-top:7px}#clues button{padding:6px 11px 7px;font-size:calc(18px*var(--q,1))}#msg{min-height:38px}#cover .s{font-size:25px}#home p{font-size:18px}}
+#ready .body p b{display:block}
+@media(max-height:670px){#ready{--ch:66px}#rhead{padding-top:9px}.rules{gap:4px;padding-top:6px;padding-bottom:4px}#ready .rules p{font-size:17px;padding:6px 11px 7px;line-height:1.2}#ready h2{margin-top:0}#ready .go{margin-top:8px}}
+@media(max-height:620px){#ready{--ch:38px}#rhead{padding:8px 12px 0}#rhead h1{font-size:30px}.rules{gap:3px;padding:4px 10px 2px}#ready .rules p{font-size:16px;line-height:1.2;padding:4px 9px 5px}#ready .body{padding-top:4px}#ready h2{font-size:22px;margin:2px 0 4px}#ready p{margin-bottom:4px;font-size:16px}#ready .go{margin-top:6px}}
 @media(max-height:620px){#why{--ch:38px}#why p{font-size:16px;padding:5px 10px 6px;line-height:1.24}#why .strips{gap:4px}#why h2{padding:10px 12px 4px}#res{--ch:46px}.stats{margin:2px 0 7px}.stats b{font-size:23px}#res .title b{font-size:23px}#res .title,#res p{font-size:15px}#res .next{font-size:16px;margin-bottom:6px}#past h2,#wear h2,#drills h2{padding:10px 12px 2px}.sub{padding:0 12px 6px;font-size:16px}#past,#drills{--ch:38px}#app{--ch:38px}.act{margin-top:6px}#play #top{padding-top:6px}#pts{font-size:26px}#nine svg{width:24px;height:24px}#clues{gap:3px;padding:5px 10px 2px}#clues button{padding:4px 9px 5px;font-size:calc(17px*var(--q,1))}#msg{min-height:34px;font-size:16px}.act button{min-height:46px}#home p{font-size:17px;margin-bottom:7px}#end{--ch:72px}#home{--ch:50px}#dclue{font-size:17px;margin:6px 12px 2px;padding:6px 11px 7px;min-height:calc(2.4em + 13px)}#dmsg{min-height:29px;font-size:20px}#demo{height:98px;--h:44px;margin-bottom:8px}#home .go{margin-top:8px;min-height:50px}#end p{margin:4px 0 10px}}
 @media(min-height:820px){#app{--ch:138px}#clues button{font-size:calc(20px*var(--q,1));padding:10px 14px 11px}#clues{gap:7px}}
 </style>
@@ -302,7 +307,7 @@ function squeeze(){const e=$('#clues'),b=[...e.children],c=getComputedStyle(e),r
 function act(){const s=$('#side'),m=$('#main'),loose=mode==='tie'&&!(sel&&of(sel.c,sel.i));m.className='';m.disabled=false;s.hidden=loose;$('#reset').hidden=!groups.length;$('.act').classList.toggle('solo',loose);
   if(mode==='confirm'){s.innerHTML='Back';m.textContent='Accuse';m.className='red'}
   else if(mode==='pick'){s.innerHTML='Back';m.textContent='Tap the guilty row';m.disabled=true}
-  else{s.innerHTML='Cut loose';const f=full().length;m.disabled=!f;m.textContent=f?'I know who did it':'Tie up a full row first'}}
+  else{s.innerHTML='Cut loose';const f=full().length;m.disabled=!f;m.textContent=f?'I know who did it':'Tie up one full row to accuse'}}
 function look(mood){catSvg($('#pc'),{mood,lost:9-shown});if(!mood){const p=sel?[(sel.c-1)*9,9]:null;if(p)$('#pc').querySelectorAll('.pup').forEach(e=>e.style.transform=`translate(${p[0]}px,${p[1]}px)`)}}
 function draw(){board();act();squeeze();look();save()}
 function tie(a,b){ // join two chips and whatever they were already tied to; the pair just tapped always wins
@@ -324,7 +329,7 @@ function tap(c,i){
   if(sel.c===c){sel=sel.i===i?null:{c,i};say(sel?`<b>${label(c,i)}</b> goes with…`:'Tap two things that go together.');return draw()}
   const a=sel;sel=null;const g0=of(a.c,a.i);if(g0&&g0[c]===i){say('Those two are already tied.');return draw()}
   const[g,auto]=tie(a,{c,i});align();tied=true;
-  say(auto?'The last three had to go together, so they’re tied too.':size(g)===3?'That’s a full row.':'Tied. Tap a clue to cross it off.');draw()}
+  say(auto?'The last three had to go together, so they’re tied too.':size(g)===3?'That’s a full row. If it’s the killer, <b>accuse them now!</b>':'Tied. Tap a clue to cross it off.');draw()}
 function back(){mode='tie';acc=null;sel=null;say('Tap two things that go together.')}
 function confirm_(g){mode='confirm';acc=g;sel=null;const c=K_();say(`It was <b>${c.w[g[0]]}</b>, ${c.p[g[2]][1]}, with ${c.t[g[1]][1]}?`);draw()}
 function main(){
@@ -387,9 +392,15 @@ function render(){
 let redo=()=>{};
 // the clock waits for Start, and so do the clues. A case already under way goes straight back in.
 function ready(i,back=home){firsts=store.get();if(!solved(i)&&saved.get()[i])return start(i);phase='ready';redo=()=>ready(i,back);show('ready');const n=caseAt(i).w.length,dr=isDrill(i);
-  $('#ready').innerHTML=`<div id="cover"><span class="s">${dr?'Practice':dateOf(i)}</span><span>CASE ${dr?i-DRILL+1:i+1}</span></div><div class="cat" id="yc"></div><div class="links"><button id="yb">Back</button></div>
-  <div class="body"><h2>${['','','','Three','Four'][n]} suspects. One dead cat.</h2><p>Clues never name anyone. Work out who and what they mean, then tap the things that go together.</p><p><b>${dr?'Take your time. This one’s just for practice.':'The clock starts when you do.'}</b></p><button class="go" id="yes">Start</button></div>`;
-  catSvg($('#yc'),{mood:'wide'});const cv=$('#ready #cover');fit(cv,Math.min(190,(cv.clientHeight-parseFloat(getComputedStyle(cv.querySelector('.s')).fontSize)*1.2-14-(wearing?16:0))/.9));$('#yb').onclick=()=>back();$('#yes').onclick=()=>start(i)}
+  $('#ready').innerHTML=`<div id="rhead"><h1>Case ${dr?i-DRILL+1:i+1}</h1><span>${dr?'Practice':dateOf(i)}</span></div>
+  <div class="rules"><p>Each suspect had a <b>different weapon</b>, in a <b>different place</b>.</p>
+  <p>Clues never name anyone. “The weapon that melts” is <mark>the snowball</mark>.</p>
+  <p>“Nowhere near a pyramid” means it <b>wasn’t</b> in <mark>Egypt</mark>.</p>
+  <p>Tap two things that go together to tie them up. <b>You only need the killer’s row</b>, not all nine tiles.</p>
+  <p class="end">The black clue says where Sirius was found. Whoever was there is the killer!</p></div>
+  <div class="cat" id="yc"></div><div class="links"><button id="yb">Back</button></div>
+  <div class="body"><h2>${['','','','Three','Four'][n]} suspects. One dead cat.</h2><p>A wrong accusation costs 30 seconds. <b>${dr?'Take your time, this one’s just for practice.':'The clock starts when you do.'}</b></p><button class="go" id="yes">Start</button></div>`;
+  catSvg($('#yc'),{mood:'wide'});$('#yb').onclick=()=>back();$('#yes').onclick=()=>start(i)}
 function why(i,back){phase='why';redo=()=>why(i,back);show('why');const c=caseAt(i),n=c.c.length;
   $('#why').innerHTML=`<h2>What the clues meant</h2><div class="strips">${c.c.map((x,j)=>`<p class="${j===n-1?'end':''}">${x.replace(/\{(.*?)\}/g,'<mark>$1</mark>')}</p>`).join('')}</div><div class="cat" id="wc"></div><div class="body"><button class="go" id="wb">Back</button></div>`;
   catSvg($('#wc'),{mood:'wide',lost:9-(firsts[i]?.l??9)});$('#wb').onclick=()=>back()}

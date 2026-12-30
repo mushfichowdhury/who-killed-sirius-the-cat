@@ -105,7 +105,11 @@ section{flex:1;display:flex;flex-direction:column;min-height:0}
 /* how many players got each title; yours is the bright one */
 #bars{margin:6px 0 9px;display:grid;gap:clamp(3px,.75dvh,6px);font-size:14px;line-height:1.1;color:#cfc6bb}.bar{display:grid;grid-template-columns:max(78px,5.6em) 84px 1fr;gap:8px;align-items:center;white-space:nowrap}
 .bar b{font:400 17px/1 Lond,Impact,sans-serif}.bar small{font-size:14px;font-variant-numeric:tabular-nums}.bar i{font-style:normal;display:flex;align-items:center;gap:6px;min-width:0;height:17px;font-variant-numeric:tabular-nums}
-.bar i::before{content:'';flex:none;width:calc((100% - 50px)*var(--v));height:100%;background:#6f6457;border-radius:0 3px 3px 0;transition:width .5s cubic-bezier(.2,1,.4,1)}.bar.me{color:#fff}.bar.me b{color:var(--y);font-weight:900}.bar.me i::before{background:var(--y)}.bar.me i{font-weight:750}
+.bar i::before{content:'';flex:none;width:calc((100% - 50px)*var(--v));height:100%;background:#6f6457;border-radius:0 3px 3px 0}.bar.me{color:#fff}.bar.me b{color:var(--y);font-weight:900}.bar.me i::before{background:var(--y)}.bar.me i{font-weight:750}
+/* While everyone's times load, a small wave runs down the rows. Then each bar grows from wherever the wave left it, yours last. */
+.wait .bar i::before{width:0;animation:wave .9s calc(.2s + var(--n)*90ms) infinite alternate ease-in-out}@keyframes wave{to{width:34px}}
+.grow .bar i::before{animation:grow .7s calc(var(--n)*50ms) cubic-bezier(.2,.9,.3,1) backwards}.grow .bar.me i::before{animation-duration:.9s;animation-delay:.4s}@keyframes grow{from{width:var(--from,0px)}}
+.grow .bar i span{animation:fade .3s calc(.2s + var(--n)*50ms) backwards}.grow .bar.me i span{animation-delay:.75s}.fade{animation:fade .4s}@keyframes fade{from{opacity:0}}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:15px;line-height:1.1;color:#cfc6bb;margin:4px 0 10px}.stats b{display:block;font:900 27px/1 Lond,Impact,sans-serif;color:#fff}
 .title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;line-height:1.1;color:#cfc6bb;font-size:16px}.title b{font:900 28px/1 Lond,Impact,sans-serif;color:var(--y)}
 #res p{margin:0 0 8px;font-size:16px;line-height:1.15;min-height:1.15em}#res .next{text-align:center;font-size:18px;margin:0 0 10px}.cd{font-variant-numeric:tabular-nums}#who{text-align:center}
@@ -133,7 +137,7 @@ section{flex:1;display:flex;flex-direction:column;min-height:0}
 @keyframes up{0%{transform:translateY(40px) scale(.5);opacity:0}18%{opacity:1}70%{opacity:1}100%{transform:translate(26px,-190px) scale(1.05);opacity:0}}
 .bonk{animation:bonk .4s}
 @keyframes bonk{25%{transform:translateY(16px) scaleY(.86)}60%{transform:translateY(-6px)}}
-@media(prefers-reduced-motion:reduce){.lid,.bonk,.purr,.huff,.say,.yarn.new,.chip.pulse{animation:none}.chip{transition:none}.ghost{animation-duration:.01s}.chip.pulse{box-shadow:0 0 0 3px #fff}}
+@media(prefers-reduced-motion:reduce){#bars .bar i::before,#bars .bar i span{animation:none!important}.fade,.lid,.bonk,.purr,.huff,.say,.yarn.new,.chip.pulse{animation:none}.chip{transition:none}.ghost{animation-duration:.01s}.chip.pulse{box-shadow:0 0 0 3px #fff}}
 @media(max-width:415px){#top #pts{min-width:0}#top{gap:8px}#top #lives{gap:1px}#top #lives svg{width:20px;height:20px}}
 @media(max-width:370px){#top #pts{min-width:0;font-size:25px}#top #lives svg{width:16px;height:16px}#top #lives{gap:0}#top{gap:7px;padding-left:10px;padding-right:10px;font-size:18px}#lives{gap:1px}#lives svg{width:19px;height:19px}}
 @media(max-width:350px){.chip{font-size:17px}.two .go{font-size:21px}.act button{font-size:20px}}
@@ -201,7 +205,11 @@ const READ=15,WRONG=100,points=()=>Math.max(100,Math.round(100+800*Math.pow(.5,M
 /* How you compare with everyone else. Only the live site sends results: a random id for this browser, the case, lives, time and wrong accusations.
    The key below is meant to be public. The database only accepts a first result and answers with where it ranks. */
 const DB='https://dscdqndmmglbbofpuciy.supabase.co/rest/v1/rpc/submit_result',KEY='sb_publishable_2u1vL5aA_ANVGOICtRtppw_Lt3_lXVs';
-async function rank(i){
+const asked={};
+// one answer is good for two minutes, so opening your results right after solving doesn't wait again
+function rank(i){const a=asked[i],f=firsts[i],id=f?`${f.t}/${f.w}`:'';if(a&&a.id===id&&Date.now()-a.at<12e4)return a.got;
+  const got=ask(i);asked[i]={id,at:Date.now(),got};got.then(o=>{if(!o&&asked[i]&&asked[i].got===got)delete asked[i]});return got}
+async function ask(i){
   const f=firsts[i];if(!f||f.t==null)return null;if(location.hostname!=='mushfichowdhury.github.io')return null;
   try{let me=localStorage.getItem(SK+'player');if(!me){me=crypto.randomUUID();localStorage.setItem(SK+'player',me)}
     const x=await fetch(DB,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_case:`case-${i+1}`,p_player:me,p_lives:f.l,p_secs:f.t,p_wrong:f.w||0,p_accused:f.a??null}),signal:AbortSignal.timeout(8000)});
@@ -373,7 +381,7 @@ function render(){
   catSvg($('#ec'),{mood:'happy',lost:9-shown});const cv=$('#end #cover');fit(cv,Math.min(130,(cv.clientHeight-3*parseFloat(getComputedStyle(cv.querySelector('.s')).fontSize)*1.05-14-(wearing?16:0))/3/.9));
   if(isDrill(k)){$('#again').onclick=()=>start(k);$('#next').onclick=go;$('#how').onclick=()=>why(k,()=>{phase='end';render()});$('#mr').onclick=()=>drills();return}
   let cmp='';$('#share').onclick=e=>send(e.currentTarget,brag(k,cmp));
-  if(!practice){const at=k;rank(k).then(o=>{cmp=compare(o);const v=$('#vs');if(cmp&&v&&k===at)v.textContent=` ${cmp}.`})}
+  if(!practice){const at=k;rank(k).then(o=>{cmp=compare(o);const v=$('#vs');if(cmp&&v&&k===at){v.textContent=` ${cmp}.`;v.className='fade'}})}
   $('#next').onclick=go;$('#how').onclick=()=>why(k,()=>{phase='end';render()});
   $('#mr').onclick=()=>k===daily()?past(()=>{phase='end';render()}):results(k)}
 // the clues again, with what each phrase meant filled in
@@ -403,7 +411,7 @@ function closet(back=home){phase='wear';redo=()=>closet(back);show('wear');
   document.querySelectorAll('#wear .cat').forEach((e,j)=>catSvg(e,{mood:owned(OUTFITS[j])?'':'happy',wear:OUTFITS[j].id}));
   $('#wear .tiles').onclick=e=>{const b=e.target.closest('button');if(b&&!b.classList.contains('locked')){dress(b.dataset.id);closet(back)}};$('#cb').onclick=()=>back()}
 /* One case at a time: how long it took, and a bar for everyone's times with Sirius on yours. */
-let seen=0;
+let seen=0,grown=-1; // grown: whose chart has already played, so turning the phone doesn't replay it
 function results(i=seen){phase='res';redo=()=>results(i);firsts=store.get();seen=i;
   const f=firsts[i],ts=Object.values(firsts).filter(x=>x.t!=null).map(x=>x.t),avg=ts.length?mmss(Math.round(ts.reduce((a,b)=>a+b,0)/ts.length)):'–',run=days.run(),T=f.t!=null?titleFor(f):['','','This one was solved before times were saved.'];show('res');
   $('#res').innerHTML=`<div id="cover"><span class="s">You solved case ${i+1} ${f.t!=null?'in':'with'}</span><span class="big">${f.t!=null?mmss(f.t).toUpperCase():left(f.l).toUpperCase()}</span><span class="s" id="cmp"></span></div><div class="cat" id="rc"></div><div class="links"><button id="rp">Past cases</button><button id="rh">Clues explained</button></div>
@@ -411,14 +419,14 @@ function results(i=seen){phase='res';redo=()=>results(i);firsts=store.get();seen
   <div class="stats"><div><b>${run}</b>${run===1?'day':'days'} in a row</div><div><b>${Math.max(days.best(),run)}</b>best streak</div><div><b>${avg}</b>average time</div></div>
   <p class="next">${waiting()?'Today’s case is waiting.':daily()<0?'More cases are on the way.':`Next case in <b class="cd">${untilNext()}</b>`}</p>
   <div class="two"><button class="go alt" id="rx">Home</button><button class="go" id="rs">${touch?'Share':'Copy'} my score</button></div></div>`;
-  catSvg($('#rc'),{mood:'happy',lost:9-f.l});if(f.t!=null)bars(null,f);const cv=$('#res #cover');fit(cv,Math.min(150,(cv.clientHeight-parseFloat(getComputedStyle(cv.querySelector('.s')).fontSize)*2.3-14)/.9));
+  catSvg($('#rc'),{mood:'happy',lost:9-f.l});if(f.t!=null)bars(null,f,'wait');const cv=$('#res #cover');fit(cv,Math.min(150,(cv.clientHeight-parseFloat(getComputedStyle(cv.querySelector('.s')).fontSize)*2.3-14)/.9));
   $('#rp').onclick=()=>past(()=>results(i));$('#rh').onclick=()=>why(i,()=>results(i));$('#rx').onclick=home;
-  const got=Promise.resolve(f.t!=null?rank(i):null);let cmp='';if(f.t!=null){got.then(o=>{if(phase!=='res'||seen!==i)return;cmp=compare(o);$('#cmp').textContent=cmp;const all=o&&o.cats?o:null;$('#who').textContent=all?gossip(o,i):'Everyone else’s times can’t be loaded right now.';bars(all,f)})}
+  const got=Promise.resolve(f.t!=null?rank(i):null);let cmp='';if(f.t!=null){const here=$('#bars');got.then(o=>{if($('#bars')!==here||phase!=='res')return;cmp=compare(o);const still=grown===i?'':'fade',all=o&&o.cats?o:null;$('#cmp').textContent=cmp;$('#who').textContent=all?gossip(o,i):'Everyone else’s times can’t be loaded right now.';$('#cmp').className='s '+still;$('#who').className=still;bars(all,f,grown===i?'':'grow');if(all)grown=i})}
   $('#rs').onclick=e=>send(e.currentTarget,brag(i,cmp));}
 // each title with its time range. A few players are counted; a crowd gets percentages.
 const SPANS=['under 0:30','0:30 – 1:00','1:00 – 2:00','2:00 – 3:30','3:30 – 6:00','over 6:00','2+ wrong'];
-function bars(o,f){const e=$('#bars'),names=[...TITLES.map(t=>t[1]),'Alley cat'],mine=names.indexOf(titleFor(f)[1]),c=o?o.cats:Array(7).fill(0),all=c.reduce((x,y)=>x+y,0),top=Math.max(1,...c),show=n=>!o?'':all<50?n||'':n&&n/all<.01?'<1%':n?Math.round(n/all*100)+'%':'';
-  e.innerHTML=names.map((n,i)=>`<div class="bar${i===mine?' me':''}"><b>${n}</b><small>${SPANS[i]}</small><i style="--v:${c[i]/top}">${o&&i===mine&&all<50?`${c[i]} of ${all}`:show(c[i])}</i></div>`).join('');
+function bars(o,f,how){const e=$('#bars'),from=[...e.querySelectorAll('i')].map(x=>getComputedStyle(x,'::before').width),names=[...TITLES.map(t=>t[1]),'Alley cat'],mine=names.indexOf(titleFor(f)[1]),c=o?o.cats:Array(7).fill(0),all=c.reduce((x,y)=>x+y,0),top=Math.max(1,...c),show=n=>!o?'':all<50?n||'':n&&n/all<.01?'<1%':n?Math.round(n/all*100)+'%':'';
+  e.innerHTML=names.map((n,i)=>`<div class="bar${i===mine?' me':''}"><b>${n}</b><small>${SPANS[i]}</small><i style="--v:${c[i]/top};--n:${i};--from:${from[i]||'0px'}"><span>${o&&i===mine&&all<50?`${c[i]} of ${all}`:show(c[i])}</span></i></div>`).join('');e.className=how||'';
   if(o){e.setAttribute('role','img');e.setAttribute('aria-label',`How ${o.players} ${o.players===1?'player':'players'} did: ${names.map((n,i)=>`${n}, ${SPANS[i]}: ${show(c[i])||0}`).join('; ')}. You were a ${names[mine]}, in ${mmss(f.t)}. The typical time is ${mmss(o.mid)}.`)}}
 /* The title: three lines, all exactly the same width, each sized from its real ink edges. */
 function title(){const c=document.createElement('canvas').getContext('2d');c.font='900 100px Lond,Impact,sans-serif';
@@ -455,7 +463,7 @@ async function demo(){
       await zz(1500);if(!alive())return}
     cap('Who, what and where. Got him!');catSvg($('#hc'),{mood:'happy'});
     await zz(3000)}}
-function home(){phase='home';firsts=store.get();redo=home;show('home');const n=daily(),new_=!Object.keys(firsts).length,on=waiting();
+function home(){phase='home';grown=-1;firsts=store.get();redo=home;show('home');const n=daily(),new_=!Object.keys(firsts).length,on=waiting();if(n>=0&&firsts[n])rank(n);
   $('#pitch').innerHTML=on?'Work out <b>who killed Sirius, with what and where.</b> Be quick: his nine lives slip away while you think.':n<0?'<b>No case today.</b> More are on the way. Until then, try one you missed.':`You solved today’s case. <b>Next one in <span class="cd">${untilNext()}</span></b>`;
   const st=$('#start');st.textContent=on?new_?'Open today’s case':'Today’s case':n<0?'Past cases':'My results';st.onclick=()=>on?ready(n):n<0?past():results(n);
   const two=!new_&&n>=0;$('#hpast').hidden=!two;$('#hb').classList.toggle('solo',!two);$('#hpast').onclick=()=>past();$('#hwear').hidden=new_;$('#hwear').onclick=()=>closet();$('#hdrill').onclick=()=>drills();

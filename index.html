@@ -371,7 +371,7 @@ async function send(b,text){
   const was=b.dataset.t??=b.textContent;b.textContent=ok?'Copied':'Couldn’t copy';setTimeout(()=>b.textContent=was,1600)}
 // what gets shared: the time first, and how it compares only when that's worth showing off
 const boast=cmp=>/^Faster|astest/.test(cmp||'')?cmp:'',headline=f=>f.t!=null?`Solved in ${mmss(f.t)}`:left(f.l);
-const brag=(i,cmp)=>{const f=firsts[i];return`Who Killed Sirius the Cat? Case ${i+1}\n${headline(f)}${f.t!=null?` (${titleFor(f)[1]})`:''}${boast(cmp)?'\n'+boast(cmp):''}`};
+const brag=(i,cmp)=>{const f=firsts[i];return`Who Killed Sirius the Cat? 🐈‍⬛\nCase #${i+1} 🔎\n${headline(f)}!${boast(cmp)?'\n'+boast(cmp):''}`};
 function render(){
   const f=firsts[k],c=K_(),s=c.sol[c.kill],T=c.t[s[0]][1].match(/^(a|an|some) (.+)$/),P=c.p[s[1]][1].match(/^(in the|at the|on the|in|at|on) (.+)$/),E=$('#end'),[word,go]=onward();show('end');
   E.innerHTML=`<div id="cover"><span class="s">It was</span><span>${c.w[c.kill].toUpperCase()}</span><span class="s">${P[1]}</span><span>${P[2].toUpperCase()}</span><span class="s">with ${T[1]}</span><span>${T[2].toUpperCase()}</span></div>

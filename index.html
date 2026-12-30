@@ -101,6 +101,8 @@ section{flex:1;display:flex;flex-direction:column;min-height:0}
 #why mark{background:var(--y);color:var(--k);font-weight:750;padding:1px 5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 #why .body,#res .body{padding:8px 14px calc(14px + env(safe-area-inset-bottom))}#why{--ch:56px}
 .links #mr{left:8px}
+#hnote{display:block;margin:2px auto calc(-10px - min(env(safe-area-inset-bottom),6px));padding:8px 14px;font:500 14px/1 Sofia,sans-serif;color:#cfc6bb;text-decoration:underline;text-underline-offset:3px}
+#note{--ch:56px}#note h2{font:900 clamp(28px,9vw,40px)/1 Lond,Impact,sans-serif;padding:16px 16px 8px}#note .strips{flex:1;min-height:0;overflow-y:auto;padding:4px 14px 10px;display:flex;flex-direction:column;gap:6px}#note p{background:var(--w);padding:8px 12px 9px;font-size:17px;line-height:1.3;font-weight:500}#note p b{font-weight:800}#note a{color:inherit;text-underline-offset:3px}#note code{font:inherit;font-weight:700;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}#note .body{padding:8px 14px calc(14px + env(safe-area-inset-bottom))}
 #res{--ch:72px}.hat #cover{padding-bottom:16px}@media(max-height:720px){.four{--ch:62px}.four #clues{padding:5px 12px 0}.four #msg{min-height:34px}}@media(max-height:620px){.four{--ch:30px}.four #clues{gap:2px;padding:3px 8px 0}.four #clues button{padding:3px 8px 4px}.four #msg{min-height:32px}.four #board{--h:41px}}#res .big{letter-spacing:.01em}#res #cover{text-align:center}#res .title{justify-content:center}#cmp{min-height:1.05em;white-space:normal!important}
 /* how many players got each title; yours is the bright one */
 #bars{margin:6px 0 9px;display:grid;gap:clamp(3px,.75dvh,6px);font-size:14px;line-height:1.1;color:#cfc6bb}.bar{display:grid;grid-template-columns:max(78px,5.6em) 84px 1fr;gap:8px;align-items:center;white-space:nowrap}
@@ -163,6 +165,7 @@ section{flex:1;display:flex;flex-direction:column;min-height:0}
     <div id="demo" aria-hidden="true"></div>
     <p id="pitch"></p>
     <div class="two solo" id="hb"><button class="go" id="start">Open today’s case</button><button class="go alt" id="hpast">Past cases</button></div>
+    <button id="hnote">Privacy</button>
   </div>
 </section>
 <section id="ready" hidden></section>
@@ -181,6 +184,7 @@ section{flex:1;display:flex;flex-direction:column;min-height:0}
 </section>
 <section id="end" hidden></section>
 <section id="why" hidden></section>
+<section id="note" hidden></section>
 <section id="res" hidden></section>
 <section id="past" hidden></section>
 <section id="wear" hidden></section>
@@ -204,7 +208,7 @@ const untilNext=()=>{const n=new Date,m=new Date(n.getFullYear(),n.getMonth(),n.
 const READ=15,WRONG=100,points=()=>Math.max(100,Math.round(100+800*Math.pow(.5,Math.max(0,time-READ)/K_().half)-wrong*WRONG)),lives=()=>Math.ceil(points()/100);
 /* How you compare with everyone else. Only the live site sends results: a random id for this browser, the case, lives, time and wrong accusations.
    The key below is meant to be public. The database only accepts a first result and answers with where it ranks. */
-const DB='https://dscdqndmmglbbofpuciy.supabase.co/rest/v1/rpc/submit_result',KEY='sb_publishable_2u1vL5aA_ANVGOICtRtppw_Lt3_lXVs';
+const DB='https://dscdqndmmglbbofpuciy.supabase.co/rest/v1/rpc/',KEY='sb_publishable_2u1vL5aA_ANVGOICtRtppw_Lt3_lXVs';
 const asked={};
 // one answer is good for two minutes, so opening your results right after solving doesn't wait again
 function rank(i){const a=asked[i],f=firsts[i],id=f?`${f.t}/${f.w}`:'';if(a&&a.id===id&&Date.now()-a.at<12e4)return a.got;
@@ -212,8 +216,14 @@ function rank(i){const a=asked[i],f=firsts[i],id=f?`${f.t}/${f.w}`:'';if(a&&a.id
 async function ask(i){
   const f=firsts[i];if(!f||f.t==null)return null;if(location.hostname!=='mushfichowdhury.github.io')return null;
   try{let me=localStorage.getItem(SK+'player');if(!me){me=crypto.randomUUID();localStorage.setItem(SK+'player',me)}
-    const x=await fetch(DB,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_case:`case-${i+1}`,p_player:me,p_lives:f.l,p_secs:f.t,p_wrong:f.w||0,p_accused:f.a??null}),signal:AbortSignal.timeout(8000)});
+    const x=await fetch(DB+'submit_result',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_case:`case-${i+1}`,p_player:me,p_lives:f.l,p_secs:f.t,p_wrong:f.w||0,p_accused:f.a??null}),signal:AbortSignal.timeout(8000)});
     if(!x.ok)return null;const o=await x.json();const all=store.get();if(all[i]&&!all[i].s){all[i].s=1;store.put(all);if(firsts[i])firsts[i].s=1}return o}catch(_){return null}}
+/* Each case is added to the site when its day starts somewhere in the world. If this page is older than today's case, ask the database for it. */
+let hunting='',hunted=0;
+async function hunt(){if(hunting==='on'||today()<CASES.length||Date.now()-hunted<3e4||location.hostname!=='mushfichowdhury.github.io')return;
+  hunting='on';hunted=Date.now();let got=null;
+  try{const x=await fetch(DB+'released_cases',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_from:CASES.length+1}),signal:AbortSignal.timeout(8000)});if(x.ok)got=await x.json()}catch(_){}
+  if(Array.isArray(got)){hunting='';CASES.push(...got)}else hunting='lost';if(phase==='home')home()}
 const nth=n=>n+(['th','st','nd','rd'][n%100>10&&n%100<14?0:n%10]||'th');
 function compare(o){if(!o||!o.cats)return'';if(o.players<2)return'You’re the first to solve this one';
   if(o.players<10)return o.rank<2?`Fastest of ${o.players} players so far`:`${nth(o.rank)} fastest of ${o.players} players so far`;
@@ -356,7 +366,7 @@ function start(i){k=i;firsts=store.get();practice=isDrill(i)||firsts[i]!=null;co
     if(Array.isArray(o.groups)&&Array.isArray(o.order)&&o.order.length===3&&o.order.every(a=>a.length===n)){groups=o.groups;order=o.order;crossed=new Set(o.crossed)}}
   show('play');$('#play').classList.toggle('four',n>3);$('#exitbox').hidden=!isDrill(i);$('#top span').textContent=isDrill(i)?drillName(i):`Case ${i+1}`;tock(true);
   say(on?'Welcome back. The clock kept running.':Object.keys(firsts).length?'Tap two things that go together.':'Start with the first clue. <b>Tap the two things it ties together.</b>');board();act();clues();look();save()}
-const show=id=>['home','ready','play','end','why','res','past','wear','drills'].forEach(x=>$('#'+x).hidden=x!==id);
+const show=id=>['home','ready','play','end','why','note','res','past','wear','drills'].forEach(x=>$('#'+x).hidden=x!==id);
 function fit(el,max){const w=el.clientWidth-36;el.querySelectorAll('span').forEach(s=>{if(s.classList.contains('s'))return;s.style.fontSize='100px';s.style.position='absolute';const z=w/s.getBoundingClientRect().width*100;s.style.position='';s.style.fontSize=Math.min(z,max)+'px'})}
 let prize=null,hadBest=null;
 function win(){clock();shown=lives();prize=null;phase='end';firsts=store.get();if(isDrill(k)){hadBest=bests.add(k,Math.floor(time));return render()}practice=firsts[k]!=null;if(!practice){firsts[k]={l:shown,t:Math.floor(time),w:wrong,a:first};store.put(firsts);if(openedOn===k)days.add(k);prize=OUTFITS.find(x=>x.need&&x.need===played())||null;if(prize)dress(prize.id)}forget(k);render()}
@@ -400,6 +410,17 @@ function ready(i,back=home){firsts=store.get();if(!solved(i)&&saved.get()[i])ret
 function why(i,back){phase='why';redo=()=>why(i,back);show('why');const c=caseAt(i),n=c.c.length;
   $('#why').innerHTML=`<h2>What the clues meant</h2><div class="strips">${c.c.map((x,j)=>`<p class="${j===n-1?'end':''}">${x.replace(/\{(.*?)\}/g,'<mark>$1</mark>')}</p>`).join('')}</div><div class="cat" id="wc"></div><div class="body"><button class="go" id="wb">Back</button></div>`;
   catSvg($('#wc'),{mood:'wide',lost:9-(firsts[i]?.l??9)});$('#wb').onclick=()=>back()}
+function privacy(){phase='note';redo=privacy;show('note');let me='';try{me=localStorage.getItem(SK+'player')||''}catch(_){}
+  const to=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+  $('#note').innerHTML=`<h2>Privacy</h2><div class="strips" tabindex="0">
+  <p><b>No names, emails, ads or tracking.</b> There’s nothing to sign up for.</p>
+  <p><b>Saved in your browser:</b> your scores, streak, outfits and unfinished cases. Clearing your browser data erases them.</p>
+  <p><b>Sent when you first solve a daily case:</b> your time, lives left, wrong accusations and who you accused first, saved with the date and a random ID. That’s how the game compares you with everyone else. Practice is never sent.</p>
+  <p><b>To block fake scores,</b> the game turns your internet address into a scrambled code and deletes it within about a day.</p>
+  <p><b>Who runs what:</b> ${to('https://docs.github.com/site-policy/privacy-policies/github-privacy-statement','GitHub')} hosts the game and ${to('https://supabase.com/privacy','Supabase')} stores the scores. Like any website, they can see your internet address.</p>
+  <p><b>Questions, or want your scores deleted?</b> ${to('https://github.com/mushfichowdhury/who-killed-sirius-the-cat/issues','Leave a message on GitHub')}${/^[0-9a-f-]{36}$/.test(me)?` with your random ID: <code>${me}</code>`:''}. Backup copies are gone within 90 days.</p>
+  </div><div class="cat" id="nc"></div><div class="body"><button class="go" id="nb">Back</button></div>`;
+  catSvg($('#nc'),{mood:'wide'});$('#nb').onclick=home}
 function past(back=home){phase='past';firsts=store.get();redo=()=>past(back);const open=saved.get(),top=Math.min(today(),CASES.length);show('past');
   $('#past').innerHTML=`<h2>Past cases</h2><p class="sub">Play any you missed. They don’t count towards your streak.</p><div class="strips">${[...Array(top).keys()].reverse().map(i=>{const f=firsts[i];return`<button class="${f?'done':''}" data-i="${i}"><b>${i+1}</b><span>${dateOf(i)}</span><em>${f?f.t!=null?mmss(f.t):left(f.l):open[i]?'Unfinished':'Play'}</em></button>`}).join('')}</div><div class="cat" id="pac"></div><div class="body"><button class="go" id="pab">Back</button></div>`;
   catSvg($('#pac'),{mood:'wide'});$('#past .strips').onclick=e=>{const b=e.target.closest('button');if(b){const i=+b.dataset.i;solved(i)?results(i):ready(i,()=>past(back))}};$('#pab').onclick=()=>back()}
@@ -463,10 +484,10 @@ async function demo(){
       await zz(1500);if(!alive())return}
     cap('Who, what and where. Got him!');catSvg($('#hc'),{mood:'happy'});
     await zz(3000)}}
-function home(){phase='home';grown=-1;firsts=store.get();redo=home;show('home');const n=daily(),new_=!Object.keys(firsts).length,on=waiting();if(n>=0&&firsts[n])rank(n);
-  $('#pitch').innerHTML=on?'Work out <b>who killed Sirius, with what and where.</b> Be quick: his nine lives slip away while you think.':n<0?'<b>No case today.</b> More are on the way. Until then, try one you missed.':`You solved today’s case. <b>Next one in <span class="cd">${untilNext()}</span></b>`;
+function home(){phase='home';grown=-1;firsts=store.get();redo=home;show('home');const n=daily(),new_=!Object.keys(firsts).length,on=waiting();if(n<0)hunt();else if(firsts[n])rank(n);
+  $('#pitch').innerHTML=on?'Work out <b>who killed Sirius, with what and where.</b> Be quick: his nine lives slip away while you think.':n<0?hunting==='on'?'<b>Getting today’s case…</b>':hunting?'<b>Today’s case didn’t load.</b> Check your connection. The game will keep trying.':'<b>No case today.</b> More are on the way. Until then, try one you missed.':`You solved today’s case. <b>Next one in <span class="cd">${untilNext()}</span></b>`;
   const st=$('#start');st.textContent=on?new_?'Open today’s case':'Today’s case':n<0?'Past cases':'My results';st.onclick=()=>on?ready(n):n<0?past():results(n);
-  const two=!new_&&n>=0;$('#hpast').hidden=!two;$('#hb').classList.toggle('solo',!two);$('#hpast').onclick=()=>past();$('#hwear').hidden=new_;$('#hwear').onclick=()=>closet();$('#hdrill').onclick=()=>drills();
+  const two=!new_&&n>=0;$('#hpast').hidden=!two;$('#hb').classList.toggle('solo',!two);$('#hpast').onclick=()=>past();$('#hwear').hidden=new_;$('#hwear').onclick=()=>closet();$('#hdrill').onclick=()=>drills();$('#hnote').onclick=privacy;
   catSvg($('#hc'),{mood:'wide'});
   // the clue strip only takes the room its longest demo clue needs; the title gets the rest
   const dc=$('#dclue');dc.style.minHeight='0';dc.style.minHeight=Math.max(...DEMO.steps.map(x=>{dc.innerHTML=`<span>${x.t}</span>`;return dc.offsetHeight}))+'px';dc.innerHTML='';
@@ -484,7 +505,7 @@ document.fonts.ready.then(()=>phase==='home'?home():phase==='play'&&draw());
 const undone=Object.entries(saved.get()).filter(([i,o])=>CASES[i]&&o&&o.t0>0&&firsts[i]==null&&(+i===daily()||Date.now()-o.t0<36e5)).sort((a,b)=>b[1].t0-a[1].t0)[0];
 undone?start(+undone[0]):home();
 // countdown, and a fresh start screen when the day changes
-let dayWas=today();setInterval(()=>{if(today()!==dayWas){dayWas=today();if(['home','ready','res','past'].includes(phase))home()}document.querySelectorAll('.cd').forEach(e=>e.textContent=untilNext())},1000);
+let dayWas=today();setInterval(()=>{if(today()!==dayWas){dayWas=today();if(['home','ready','res','past'].includes(phase))home()}if(hunting==='lost'&&phase==='home')hunt();document.querySelectorAll('.cd').forEach(e=>e.textContent=untilNext())},1000);
 /* Pet him. */
 const PURR=['Mrrp?','Prrrr…','Prrrrrrr…','Mew.','Okay, that’s enough.','Hsss!'],BUSY=['Mrrp?','Look at the clues!','I’m dying here!','Focus.','Hsss!'];
 document.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('.pet'),el=g&&g.closest('.cat');if(!el||el.closest('.tiles')||el.dataset.pet)return;

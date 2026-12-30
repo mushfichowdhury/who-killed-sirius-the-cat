@@ -71,7 +71,13 @@ Before writing new cases, look at the `cases` report in Supabase: Table Editor, 
 - **Many wrong accusations:** fewer than 70% of regulars were right first time, or more than 15% were wrong twice. Look for an unclear clue or a pair that looks obvious but isn't.
 - **Slow:** 1.5 times the usual time or more. Look for a name or clue people had to stop and think about.
 - **Quick:** under 0.6 times the usual time. Look for a pair people could guess.
-- `first_accusations` counts who was accused first, in the order suspects appear in `cases.js`. If one innocent suspect gets most of the wrong ones, start with the clues about them.
+- `first_accusations` counts who was accused first, in the order suspects are listed in the case. If one innocent suspect gets most of the wrong ones, start with the clues about them.
 - When a case teaches us something, add it to the rules above.
 
-How a case is written in code is explained at the top of `cases.js`.
+## Add a case
+
+How a case is written in code is explained at the top of `cases.js`, but **don't put new ones in that file or anywhere else in this repo.** The repo is public, so anyone could read the answer early. This applies to drafts too.
+
+Upcoming cases go in the database, in the `cases` table under the `private` schema: `n` is the case number and `data` is the case as JSON. Case 1 was December 23, 2026, so case 37 is January 28, 2027. Don't skip a number.
+
+Each case comes out by itself when its day starts somewhere in the world, at 10:00 UTC the day before. GitHub adds it to the site shortly after. Don't change a case once it's out.

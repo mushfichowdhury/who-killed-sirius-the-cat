@@ -17,7 +17,7 @@ Leave the `cktc-` names in the code alone. They're where players' progress is sa
 - [x] **A new case every day** at each player's own midnight, with a countdown. Cases are written up to January 27, 2027.
 - [x] **Three suspects in every case, for now.** Four took too long. The page can still show four, and the old four-suspect cases are in this repo's history from 29 December 2026.
 - [ ] **Write more cases** before then. Without one, the start screen says more are on the way.
-- [x] **The cases have their own file,** `cases.js`. New ones go at the end.
+- [x] **Upcoming cases are private.** They're in the database and come out on their day.
 - [x] **The rules for writing cases** are all in [CASES.md](CASES.md). Read it before writing new ones, and add anything players trip over.
 - [x] **A private report on each case,** showing which were clear, confusing, slow or too easy. See the end of [CASES.md](CASES.md).
 - [ ] **Count people who give up,** and save what they got wrong. The report only sees people who finish.
@@ -32,9 +32,16 @@ Leave the `cktc-` names in the code alone. They're where players' progress is sa
 - [x] **"Faster than 84% of players"** and a chart of which cat title everyone got, in Supabase (see `database.sql`). If the title times change, change them there too.
 - [x] **Scored on time.** The nine lives show it running out. A wrong accusation adds 30 seconds.
 - [x] **Stop guessing from paying off.** Done: a wrong accusation costs two lives and doesn't say what was wrong.
-- [ ] **Check scores on a server.** The answers and scoring are in the page today, so anyone reading the code can find the killer or fake a score. For comparisons people can trust, the server should hold the answer, time the case and work out the score.
+- [x] **Turn away impossible scores.** The database only takes cases that are out and times a person could manage, and limits how many scores one network can send.
+- [ ] **Check answers and time cases on a server.** Only worth it with prizes, rankings or sign-in. Today's answer is still in the page, and a believable fake time would get through.
 - [x] **Close the reload loophole.** Done: the clock runs from when a case is first opened, even if the page is reloaded or closed.
 - [ ] **Stop second attempts.** A private window or cleared browser data still gives someone a fresh first try. Only a server with sign-in can really stop that.
+
+## Keeping it safe
+
+- [x] **Weekly backups** of the scores and every case, kept in the database for eight weeks.
+- [ ] **A backup outside Supabase,** in case the whole project is lost.
+- [x] **A privacy note** on the start screen. Update it whenever the game saves something new, and before adding ads or sign-in.
 
 ## Accounts
 

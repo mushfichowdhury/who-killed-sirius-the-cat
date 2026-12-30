@@ -47,3 +47,45 @@ begin
 end $$;
 revoke all on function public.submit_result(text, uuid, int, int, int, int) from public;
 grant execute on function public.submit_result(text, uuid, int, int, int, int) to anon, authenticated;
+
+-- How each case is going, for checking how well it was written. Only visible in the Supabase dashboard, never to the game.
+-- Regulars have solved at least one case before. Verdicts use regulars only, because a first-timer is also learning the game.
+create schema reports;
+revoke all on schema reports from public, anon, authenticated;
+create view reports.cases with (security_invoker = true) as
+with solves as (
+  select case_key, secs, wrong, accused,
+         row_number() over (partition by player order by created_at, case_key) > 1 as regular,
+         case when wrong > 1 then 6 else width_bucket(secs, array[30, 60, 120, 210, 360]) end as cat
+  from public.results
+), usual as (
+  select percentile_disc(0.5) within group (order by secs) as secs from solves where regular
+), per_case as (
+  select case_key, count(*) as players, count(*) filter (where regular) as regulars,
+         percentile_disc(0.5) within group (order by secs) as mid_all,
+         percentile_disc(0.5) within group (order by secs) filter (where regular) as mid,
+         100.0 * avg((wrong = 0)::int) filter (where regular) as first_try,
+         100.0 * avg((wrong > 1)::int) filter (where regular) as lost,
+         100.0 * avg((cat = 0)::int) as c0, 100.0 * avg((cat = 1)::int) as c1, 100.0 * avg((cat = 2)::int) as c2,
+         100.0 * avg((cat = 3)::int) as c3, 100.0 * avg((cat = 4)::int) as c4, 100.0 * avg((cat = 5)::int) as c5,
+         100.0 * avg((cat = 6)::int) as c6,
+         concat_ws(' / ', count(*) filter (where accused = 0), count(*) filter (where accused = 1), count(*) filter (where accused = 2)) as accused
+  from solves group by case_key
+)
+select substring(case_key from '[0-9]+$')::int as "case",
+       case when regulars < 20 then 'Too few regulars to say'
+            when first_try < 70 or lost > 15 then 'Check the clues: many wrong accusations'
+            when mid > usual.secs * 1.5 then 'Slow: maybe a clue is unclear'
+            when mid < usual.secs * 0.6 then 'Quick: maybe the answer is too obvious'
+            else 'Good' end as verdict,
+       players, regulars,
+       to_char(make_interval(secs => mid_all), 'FMHH24:MI:SS') as typical_time_everyone,
+       to_char(make_interval(secs => mid), 'FMHH24:MI:SS') as typical_time_regulars,
+       round(first_try) as regulars_right_first_try_pct,
+       accused as first_accusations,
+       round(c0) as cat_burglar_pct, round(c1) as top_cat_pct, round(c2) as curious_cat_pct, round(c3) as cool_cat_pct,
+       round(c4) as cat_nap_pct, round(c5) as house_cat_pct, round(c6) as alley_cat_pct
+from per_case cross join usual
+order by 1;
+comment on view reports.cases is 'How each case is going, for checking how well it was written. Regulars have solved at least one case before. first_accusations follows the suspect order in cases.js.';
+revoke all on reports.cases from public, anon, authenticated;

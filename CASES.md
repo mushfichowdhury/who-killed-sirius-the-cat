@@ -63,4 +63,15 @@ These need a person to read the case:
 - [ ] Are the group and "nowhere near" clues obvious?
 - [ ] Is it all PG?
 
+## Learn from cases people have played
+
+Before writing new cases, look at the `cases` report in Supabase: Table Editor, then the `reports` schema. It has one row per case and only the project owner can see it.
+
+- It gives a verdict once 20 regulars (people who had solved a case before) have played. First-timers are still learning the game, so they don't count toward it.
+- **Many wrong accusations:** fewer than 70% of regulars were right first time, or more than 15% were wrong twice. Look for an unclear clue or a pair that looks obvious but isn't.
+- **Slow:** 1.5 times the usual time or more. Look for a name or clue people had to stop and think about.
+- **Quick:** under 0.6 times the usual time. Look for a pair people could guess.
+- `first_accusations` counts who was accused first, in the order suspects appear in `cases.js`. If one innocent suspect gets most of the wrong ones, start with the clues about them.
+- When a case teaches us something, add it to the rules above.
+
 How a case is written in code is explained at the top of `cases.js`.

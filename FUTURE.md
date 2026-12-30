@@ -19,6 +19,8 @@ Leave the `cktc-` names in the code alone. They're where players' progress is sa
 - [ ] **Write more cases** before then. Without one, the start screen says more are on the way.
 - [x] **The cases have their own file,** `cases.js`. New ones go at the end.
 - [x] **The rules for writing cases** are all in [CASES.md](CASES.md). Read it before writing new ones, and add anything players trip over.
+- [x] **A private report on each case,** showing which were clear, confusing, slow or too easy. See the end of [CASES.md](CASES.md).
+- [ ] **Count people who give up,** and save what they got wrong. The report only sees people who finish.
 - [x] **Streaks.** Days in a row with that day's own case solved.
 - [x] **Past cases,** which don't extend a streak.
 - [x] **Outfits for Sirius** at 3, 7, 14, 30 and 100 cases solved. Today's and past cases count. Practice and replays don't.

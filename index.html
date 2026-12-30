@@ -96,14 +96,14 @@ section{flex:1;display:flex;flex-direction:column;min-height:0}
 .two .alt{background:var(--w)}.two.solo{grid-template-columns:1fr}
 .links{position:relative;height:0;z-index:3}.links button{position:absolute;bottom:4px;font:600 16px/1 Sofia,sans-serif;text-decoration:underline;text-underline-offset:3px;padding:12px 8px}.links #how{right:8px}
 #why h2{font:900 clamp(28px,9vw,40px)/1 Lond,Impact,sans-serif;padding:16px 16px 8px}
-#why .strips{flex:1;min-height:0;overflow-y:auto;padding:4px 14px 10px;display:flex;flex-direction:column;gap:6px}
-#why p{background:var(--w);padding:8px 12px 9px;font-size:17px;line-height:1.3;font-weight:550}#why p.end{background:var(--k);color:var(--y)}
+#why .strips{flex:1;min-height:0;overflow-y:auto;padding:4px 14px 10px;display:flex;flex-direction:column;justify-content:space-evenly;gap:.35em;font-size:calc(17px*var(--r,1))}
+#why mark{display:inline-block}#why p{background:var(--w);padding:.47em .7em .53em;font-size:1em;line-height:1.3;font-weight:550}#why p.end{background:var(--k);color:var(--y)}
 #why mark{background:var(--y);color:var(--k);font-weight:750;padding:1px 5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 #why .body,#res .body{padding:8px 14px calc(14px + env(safe-area-inset-bottom))}#why{--ch:56px}
 .links #mr{left:8px}
 #hnote{display:block;margin:2px auto calc(-10px - min(env(safe-area-inset-bottom),6px));padding:8px 14px;font:500 14px/1 Sofia,sans-serif;color:#cfc6bb;text-decoration:underline;text-underline-offset:3px}
-#note{--ch:56px}#note h2{font:900 clamp(28px,9vw,40px)/1 Lond,Impact,sans-serif;padding:16px 16px 8px}#note .strips{flex:1;min-height:0;overflow-y:auto;padding:4px 14px 10px;display:flex;flex-direction:column;gap:6px}#note p{background:var(--w);padding:8px 12px 9px;font-size:17px;line-height:1.3;font-weight:500}#note p b{font-weight:800}#note a{color:inherit;text-underline-offset:3px}#note .body{padding:8px 14px calc(14px + env(safe-area-inset-bottom))}
-#res{--ch:72px}.hat #cover{padding-bottom:16px}@media(max-height:720px){.four{--ch:62px}.four #clues{padding:5px 12px 0}.four #msg{min-height:34px}}@media(max-height:660px){.four{--ch:30px}.four #clues{gap:2px;padding:2px 8px 13px}.four #clues button{padding:3px 8px 4px}.four #msg{min-height:32px}.four #board{--h:41px}}@media(max-height:600px){.four #board{--h:38px}.four #msg{font-size:15px}}#res .big{letter-spacing:.01em}#res #cover{text-align:center}#res .title{justify-content:center}#cmp{min-height:1.05em;white-space:normal!important}
+#note{--ch:56px}#note h2{font:900 clamp(28px,9vw,40px)/1 Lond,Impact,sans-serif;padding:16px 16px 8px}#note .strips{flex:1;min-height:0;overflow-y:auto;padding:4px 14px 10px;display:flex;flex-direction:column;justify-content:space-evenly;gap:.35em;font-size:calc(17px*var(--r,1))}#note p{background:var(--w);padding:.47em .7em .53em;font-size:1em;line-height:1.3;font-weight:500}#note p b{font-weight:800}#note a{color:inherit;text-underline-offset:3px}#note .body{padding:8px 14px calc(14px + env(safe-area-inset-bottom))}
+#res{--ch:72px}.hat #cover{padding-bottom:16px}.hat .rules{padding-bottom:calc(8px + var(--ch)*.2)}@media(max-height:720px){.four{--ch:62px}.four #clues{padding:5px 12px 0}.four #msg{min-height:34px}}@media(max-height:660px){.four{--ch:30px}.four #clues{gap:2px;padding:2px 8px 13px}.four #clues button{padding:3px 8px 4px}.four #msg{min-height:32px}.four #board{--h:41px}}@media(max-height:600px){.four #board{--h:38px}.four #msg{font-size:15px}}#res .big{letter-spacing:.01em}#res #cover{text-align:center}#res .title{justify-content:center}#cmp{min-height:1.05em;white-space:normal!important}
 /* how many players got each title; yours is the bright one */
 #bars{margin:6px 0 9px;display:grid;gap:clamp(3px,.75dvh,6px);font-size:14px;line-height:1.1;color:#cfc6bb}.bar{display:grid;grid-template-columns:max(78px,5.6em) 84px 1fr;gap:8px;align-items:center;white-space:nowrap}
 .bar b{font:400 17px/1 Lond,Impact,sans-serif}.bar small{font-size:14px;font-variant-numeric:tabular-nums}.bar i{font-style:normal;display:flex;align-items:center;gap:6px;min-width:0;height:17px;font-variant-numeric:tabular-nums}
@@ -117,7 +117,9 @@ section{flex:1;display:flex;flex-direction:column;min-height:0}
 #res p{margin:0 0 8px;font-size:16px;line-height:1.15;min-height:1.15em}#res .next{text-align:center;font-size:18px;margin:0 0 10px}.cd{font-variant-numeric:tabular-nums}#who{text-align:center}
 .links #yb{right:8px}#ready .body{padding:10px 20px calc(16px + env(safe-area-inset-bottom));text-align:center}#ready h2{white-space:nowrap;font:900 clamp(22px,7.5vw,31px)/1 Lond,Impact,sans-serif;color:var(--y);margin:4px 0 8px}#ready p{text-wrap:balance;margin-bottom:10px}#ready p b{color:var(--y)}#ready .go{margin-top:14px}
 #rhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:14px 16px 0;font:400 21px/1 Lond,Impact,sans-serif;white-space:nowrap}#rhead h1{font:900 clamp(32px,11vw,46px)/1 Lond,Impact,sans-serif}
-.rules{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;justify-content:safe center;gap:6px;padding:8px 14px 8px}.rules p.end{background:var(--k);color:var(--y);font-weight:700}#ready .rules p{background:var(--w);margin:0;padding:8px 12px 9px;font-size:18px;line-height:1.24;font-weight:550;text-align:left;text-wrap:pretty}#ready .rules p.end{background:var(--k)}#ready .rules p b{color:inherit;font-weight:800}.rules p:nth-child(odd){transform:rotate(.25deg)}.rules p:nth-child(even){transform:rotate(-.3deg)}.rules mark{white-space:nowrap;background:var(--y);color:var(--k);font-weight:750;padding:1px 5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.rules{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;justify-content:safe center;gap:.36em;padding:8px 14px 8px;font-size:calc(18px*var(--r,1))}.rules p.end{background:var(--k);color:var(--y);font-weight:700}#ready .rules p{background:var(--w);margin:0;padding:.42em .66em .48em;font-size:1em;line-height:1.22;font-weight:550;text-align:left;text-wrap:pretty}#ready .rules p.end{background:var(--k)}#ready .rules p b{color:inherit;font-weight:800}.rules p:nth-child(odd){transform:rotate(.25deg)}.rules p:nth-child(even){transform:rotate(-.3deg)}.rules h3{font:900 1.5em/1 Lond,Impact,sans-serif;padding:0 2px .08em}.rules .aim{font:400 min(1.22em,6.1vw)/1.3 Lond,Impact,sans-serif;padding:.3em 2px 0;text-wrap:balance}
+.rules .aim mark{background:var(--k);color:var(--y);font-weight:400;padding:.02em .24em .08em}
+.rules mark{white-space:nowrap;background:var(--y);color:var(--k);font-weight:750;padding:1px 5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .links #hdrill,.links #exit{left:8px}.links #hwear,.links #rh,.links #reset{right:8px}.links #rp{left:8px}
 #past h2,#wear h2,#drills h2{font:900 clamp(28px,9vw,40px)/1 Lond,Impact,sans-serif;padding:16px 16px 2px}.sub{padding:0 16px 8px;font-size:17px;line-height:1.2;text-wrap:balance}
 #past .strips,#drills .strips{flex:1;min-height:0;overflow-y:auto;padding:2px 14px 10px;display:flex;flex-direction:column;gap:5px}#drills .strips span{text-align:left;font-size:16px;line-height:1.15;padding:6px 0}#past,#drills{--ch:56px}
@@ -146,9 +148,11 @@ section{flex:1;display:flex;flex-direction:column;min-height:0}
 @media(max-width:350px){.chip{font-size:17px}.two .go{font-size:21px}.act button{font-size:20px}}
 @media(max-height:720px){#app{--ch:84px}#home{--ch:66px}#home p{margin-bottom:0}#demo{margin-bottom:9px}#dclue{margin-top:7px}#home .go{margin-top:12px}#home .body{padding-top:2px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}#clues{gap:4px;padding-top:7px}#clues button{padding:6px 11px 7px;font-size:calc(18px*var(--q,1))}#msg{min-height:38px}#cover .s{font-size:25px}#home p{font-size:18px}}
 #ready .body p b{display:block}
-@media(max-height:670px){#ready{--ch:66px}#rhead{padding-top:9px}.rules{gap:4px;padding-top:6px;padding-bottom:4px}#ready .rules p{font-size:17px;padding:6px 11px 7px;line-height:1.2}#ready h2{margin-top:0}#ready .go{margin-top:8px}}
-@media(max-height:620px){#ready{--ch:38px}#rhead{padding:8px 12px 0}#rhead h1{font-size:30px}.rules{gap:3px;padding:4px 10px 2px}#ready .rules p{font-size:16px;line-height:1.2;padding:4px 9px 5px}#ready .body{padding-top:4px}#ready h2{font-size:22px;margin:2px 0 4px}#ready p{margin-bottom:4px;font-size:16px}#ready .go{margin-top:6px}}
-@media(max-height:620px){#why{--ch:38px}#why p{font-size:16px;padding:5px 10px 6px;line-height:1.24}#why .strips{gap:4px}#why h2{padding:10px 12px 4px}#res{--ch:46px}.stats{margin:2px 0 7px}.stats b{font-size:23px}#res .title b{font-size:23px}#res .title,#res p{font-size:15px}#res .next{font-size:16px;margin-bottom:6px}#past h2,#wear h2,#drills h2{padding:10px 12px 2px}.sub{padding:0 12px 6px;font-size:16px}#past,#drills{--ch:38px}#app{--ch:38px}.act{margin-top:6px}#play #top{padding-top:6px}#pts{font-size:26px}#nine svg{width:24px;height:24px}#clues{gap:3px;padding:5px 10px 2px}#clues button{padding:4px 9px 5px;font-size:calc(17px*var(--q,1))}#msg{min-height:34px;font-size:16px}.act button{min-height:46px}#home p{font-size:17px;margin-bottom:7px}#end{--ch:72px}#home{--ch:50px}#dclue{font-size:17px;margin:6px 12px 2px;padding:6px 11px 7px;min-height:calc(2.4em + 13px)}#dmsg{min-height:29px;font-size:20px}#demo{height:98px;--h:44px;margin-bottom:8px}#home .go{margin-top:8px;min-height:50px}#end p{margin:4px 0 10px}}
+/* .rules, and the lines in Privacy and Clues explained, are sized by grow() to fill the height they have */
+#ready{--ch:116px}@media(max-height:800px){#ready{--ch:84px}}@media(max-height:700px){#ready{--ch:62px}#rhead{padding-top:9px}#ready h2{margin-top:0}#ready .go{margin-top:8px}}
+@media(min-height:640px){#why,#note{--ch:76px}}@media(min-height:760px){#why,#note{--ch:116px}}
+@media(max-height:620px){#ready{--ch:38px}#rhead{padding:8px 12px 0}#rhead h1{font-size:30px}.rules{padding:4px 10px 2px}#ready .body{padding-top:4px}#ready h2{font-size:22px;margin:2px 0 4px}#ready .body p{margin-bottom:4px;font-size:16px}#ready .go{margin-top:6px}}
+@media(max-height:620px){#why{--ch:38px}#why p{line-height:1.24}#why h2{padding:10px 12px 4px}#res{--ch:46px}.stats{margin:2px 0 7px}.stats b{font-size:23px}#res .title b{font-size:23px}#res .title,#res p{font-size:15px}#res .next{font-size:16px;margin-bottom:6px}#past h2,#wear h2,#drills h2{padding:10px 12px 2px}.sub{padding:0 12px 6px;font-size:16px}#past,#drills{--ch:38px}#app{--ch:38px}.act{margin-top:6px}#play #top{padding-top:6px}#pts{font-size:26px}#nine svg{width:24px;height:24px}#clues{gap:3px;padding:5px 10px 2px}#clues button{padding:4px 9px 5px;font-size:calc(17px*var(--q,1))}#msg{min-height:34px;font-size:16px}.act button{min-height:46px}#home p{font-size:17px;margin-bottom:7px}#end{--ch:72px}#home{--ch:50px}#dclue{font-size:17px;margin:6px 12px 2px;padding:6px 11px 7px;min-height:calc(2.4em + 13px)}#dmsg{min-height:29px;font-size:20px}#demo{height:98px;--h:44px;margin-bottom:8px}#home .go{margin-top:8px;min-height:50px}#end p{margin:4px 0 10px}}
 @media(min-height:820px){#app{--ch:138px}#clues button{font-size:calc(20px*var(--q,1));padding:10px 14px 11px}#clues{gap:7px}}
 </style>
 </head>
@@ -191,7 +195,7 @@ section{flex:1;display:flex;flex-direction:column;min-height:0}
 <section id="wear" hidden></section>
 <section id="drills" hidden></section>
 </main>
-<script src="cases.js?v=fdd7474d"></script>
+<script src="cases.js?v=7affe753"></script>
 <script>
 /* You're scored on time, and the nine lives show it running out. Lives come from a hidden 900 (100 each):
    15 seconds to read, then it drains, fast at first and slower later, never below one life.
@@ -316,7 +320,9 @@ function board(){
   el.querySelector('svg').innerHTML=s;fresh=null}
 function say(h){$('#msg').innerHTML=`<span>${h}</span>`}
 function clues(){$('#clues').innerHTML=K_().c.map(c=>c.replace(/ \{.*?\}/g,'')).map((c,i)=>`<button data-i="${i}" aria-pressed="${crossed.has(i)}" class="${i===K_().c.length-1?'end ':''}${crossed.has(i)?'x':''}">${c}</button>`).join('');squeeze()}
-function squeeze(){const e=$('#clues'),b=[...e.children],c=getComputedStyle(e),room=e.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom);let q=1;const need=()=>b.reduce((a,p)=>a+p.offsetHeight,0)+(b.length-1)*parseFloat(c.gap);e.style.setProperty('--q',q);while(need()>room&&parseFloat(getComputedStyle(b[0]).fontSize)>13.7){q-=.02;e.style.setProperty('--q',q)}}
+// text as big as fits, so tall phones aren't left with a band of empty yellow
+function grow(e,max){let q=max;do e.style.setProperty('--r',q.toFixed(2));while(e.scrollHeight>e.clientHeight&&(q-=.02)>.74)}
+function squeeze(){const e=$('#clues'),b=[...e.children],c=getComputedStyle(e),room=e.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom);let q=innerHeight>=760?1.16:1;const need=()=>b.reduce((a,p)=>a+p.offsetHeight,0)+(b.length-1)*parseFloat(c.gap);e.style.setProperty('--q',q);while(need()>room&&parseFloat(getComputedStyle(b[0]).fontSize)>13.7){q-=.02;e.style.setProperty('--q',q)}}
 function act(){const s=$('#side'),m=$('#main'),loose=mode==='tie'&&!(sel&&of(sel.c,sel.i));m.className='';m.disabled=false;s.hidden=loose;$('#reset').hidden=!groups.length;$('.act').classList.toggle('solo',loose);
   if(mode==='confirm'){s.innerHTML='Back';m.textContent='Accuse';m.className='red'}
   else if(mode==='pick'){s.innerHTML='Back';m.textContent='Tap the guilty row';m.disabled=true}
@@ -402,17 +408,18 @@ let redo=()=>{};
 // the clock waits for Start, and so do the clues. A case already under way goes straight back in.
 function ready(i,back=home){firsts=store.get();if(!solved(i)&&saved.get()[i])return start(i);phase='ready';redo=()=>ready(i,back);show('ready');const n=caseAt(i).w.length,dr=isDrill(i);
   $('#ready').innerHTML=`<div id="rhead"><h1>Case ${dr?i-DRILL+1:i+1}</h1><span>${dr?'Practice':dateOf(i)}</span></div>
-  <div class="rules"><p>Each suspect had a <b>different weapon</b>, in a <b>different place</b>.</p>
+  <div class="rules"><h3>How to play</h3><p>Each suspect had a <b>different weapon</b>, in a <b>different place</b>.</p>
   <p>Clues never name anyone. “The weapon that melts” is <mark>the snowball</mark>.</p>
   <p>“Nowhere near a pyramid” means it <b>wasn’t</b> in <mark>Egypt</mark>.</p>
-  <p>Tap two things that go together to tie them up. <b>You only need the killer’s row</b>, not all ${n===4?'twelve':'nine'} tiles.</p>
-  <p class="end">The black clue says where Sirius was found. Whoever was there is the killer!</p></div>
+  <p>Tap two things to tie them together. <b>You only need the killer’s row</b>, not all ${n===4?'twelve':'nine'} tiles.</p>
+  <p class="end">The black clue says where Sirius was found. Whoever was there is the killer!</p>
+  <div class="aim">Connect the <mark>who</mark>, <mark>what</mark> and <mark>where</mark> to find the right combination to accuse.</div></div>
   <div class="cat" id="yc"></div><div class="links"><button id="yb">Back</button></div>
   <div class="body"><h2>${['','','','Three','Four'][n]} suspects. One dead cat.</h2><p>A wrong accusation costs 30 seconds. <b>${dr?'Take your time, this one’s just for practice.':'The clock starts when you do.'}</b></p><button class="go" id="yes">Start</button></div>`;
-  catSvg($('#yc'),{mood:'wide'});$('#yb').onclick=()=>back();$('#yes').onclick=()=>start(i)}
+  catSvg($('#yc'),{mood:'wide'});grow($('.rules'),1.28);$('#yb').onclick=()=>back();$('#yes').onclick=()=>start(i)}
 function why(i,back){phase='why';redo=()=>why(i,back);show('why');const c=caseAt(i),n=c.c.length;
   $('#why').innerHTML=`<h2>What the clues meant</h2><div class="strips">${c.c.map((x,j)=>`<p class="${j===n-1?'end':''}">${x.replace(/\{(.*?)\}/g,'<mark>$1</mark>')}</p>`).join('')}</div><div class="cat" id="wc"></div><div class="body"><button class="go" id="wb">Back</button></div>`;
-  catSvg($('#wc'),{mood:'wide',lost:9-(firsts[i]?.l??9)});$('#wb').onclick=()=>back()}
+  catSvg($('#wc'),{mood:'wide',lost:9-(firsts[i]?.l??9)});grow($('#why .strips'),1.4);$('#wb').onclick=()=>back()}
 function privacy(){phase='note';redo=privacy;show('note');let me='';try{me=localStorage.getItem(SK+'player')||''}catch(_){}
   const to=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
   // the message starts with their ID filled in, so it's clear whose scores to delete
@@ -423,7 +430,7 @@ function privacy(){phase='note';redo=privacy;show('note');let me='';try{me=local
   <p><b>The game runs on ${to('https://docs.github.com/site-policy/privacy-policies/github-privacy-statement','GitHub')} and ${to('https://supabase.com/privacy','Supabase')}.</b> They can see your internet address, and the game uses it for up to a day to block fake scores.</p>
   <p><b>Questions, or want your scores deleted?</b> ${to(ask,'Leave a message on GitHub')}.</p>
   </div><div class="cat" id="nc"></div><div class="body"><button class="go" id="nb">Back</button></div>`;
-  catSvg($('#nc'),{mood:'wide'});$('#nb').onclick=home}
+  catSvg($('#nc'),{mood:'wide'});grow($('#note .strips'),1.4);$('#nb').onclick=home}
 function past(back=home){phase='past';firsts=store.get();redo=()=>past(back);const open=saved.get(),top=Math.min(today(),CASES.length);show('past');
   $('#past').innerHTML=`<h2>Past cases</h2><p class="sub">Play any you missed. They don’t count towards your streak.</p><div class="strips">${[...Array(top).keys()].reverse().map(i=>{const f=firsts[i];return`<button class="${f?'done':''}" data-i="${i}"><b>${i+1}</b><span>${dateOf(i)}</span><em>${f?f.t!=null?mmss(f.t):left(f.l):open[i]?'Unfinished':'Play'}</em></button>`}).join('')}</div><div class="cat" id="pac"></div><div class="body"><button class="go" id="pab">Back</button></div>`;
   catSvg($('#pac'),{mood:'wide'});$('#past .strips').onclick=e=>{const b=e.target.closest('button');if(b){const i=+b.dataset.i;solved(i)?results(i):ready(i,()=>past(back))}};$('#pab').onclick=()=>back()}

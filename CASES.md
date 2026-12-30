@@ -10,7 +10,7 @@ Read this before writing or changing any case, daily or practice. When a player 
 - If a friend might ask "who's that?", pick someone else. *Dropped: Tchaikovsky, Phileas Fogg, Maid Marian.*
 - Describe them by the first thing people think of. *Good: "the green ogre", "Luke Skywalker's father". Bad: "the one who melted when she got wet".*
 - Use each person in only one case.
-- No cats. The last clue says "The cat was found…", which has to mean Sirius. *Dropped: the Cheshire Cat, the Cat in the Hat.*
+- No cats, as suspects or in clues. The last clue says "The cat was found…", which has to mean Sirius. *Dropped: the Cheshire Cat, the Cat in the Hat.*
 
 ## Places
 

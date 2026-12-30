@@ -4,10 +4,6 @@ Unticked items aren't built yet. The game works fine as a single page for now, s
 
 **Decided:** this is a browser game only. There will never be an app. Cases don't get harder through the week: each day is one case, all at about the same difficulty. No leaderboard: a chart shows how your time compares with everyone's.
 
-## Before launch
-
-- [ ] Decide whether to keep test mode (`?test`), which has the "Skip" button. Regular players never see it.
-
 ## The name
 
 The game used to be called "Curiosity Killed the Cat". Everything now says "Who Killed Sirius the Cat?", including the repo, the web address and the Supabase project.
@@ -48,7 +44,7 @@ Leave the `cktc-` names in the code alone. They're where players' progress is sa
 - [x] Sirius's face as the browser tab and home screen icon, and a picture when the link is shared
 - [x] A results screen, and what each clue meant after a solve
 - [x] A share menu on phones
-- [ ] One fixed yarn color per suspect
+- [x] One yarn color per suspect: red, blue and green from the top. Yarn stays plain until a suspect is tied in.
 - [ ] A real video of the how-to-play demo, for sharing
 
 ## Later

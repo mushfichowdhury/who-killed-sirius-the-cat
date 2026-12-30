@@ -52,8 +52,6 @@ section{flex:1;display:flex;flex-direction:column;min-height:0}
 #demo svg.ln{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #demo .chip.glow{box-shadow:0 0 0 3px var(--y)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-/* only shown with ?test */
-#skipbox{position:relative;height:0;z-index:3}#skip{position:absolute;left:8px;bottom:4px;font:400 16px/1 Sofia,sans-serif;color:#15110d;background:none;border:0;text-decoration:underline;text-underline-offset:3px;padding:9px 8px;cursor:pointer}
 #top{display:flex;align-items:center;gap:10px;padding:10px 14px 0;font:400 20px/1 Lond,Impact,sans-serif;flex:none}
 #lives,#nine{display:flex;gap:2px}
 #lives{margin-left:auto}#lives svg{width:21px;height:21px}
@@ -171,8 +169,6 @@ section{flex:1;display:flex;flex-direction:column;min-height:0}
   <div class="cat" id="pc"></div>
   <div class="links" id="exitbox"><button id="exit" aria-label="Exit practice">Exit</button></div>
   <div class="links"><button id="reset" aria-label="Reset: untie everything" hidden>Reset</button></div>
-  <!-- only shown with ?test -->
-  <div id="skipbox"><button id="skip" aria-label="Skip case">Skip</button></div>
   <div class="body" id="kb">
     <div id="msg" aria-live="polite"></div>
     <div class="heads" id="heads"><span>Who</span><span>What</span><span>Where</span></div>
@@ -192,8 +188,7 @@ section{flex:1;display:flex;flex-direction:column;min-height:0}
 /* You're scored on time, and the nine lives show it running out. Lives come from a hidden 900 (100 each):
    15 seconds to read, then it drains, fast at first and slower later, never below one life.
    A wrong accusation adds 30 seconds and takes a life on top, and doesn't say what was wrong, so guessing never beats working it out. */
-/* Add ?test to the address to try every case, skip around and wear every outfit. It keeps its own scores and sends nothing. */
-const TEST=/[?&]test\b/.test(location.search),SK='cktc-'+(TEST?'test-':'');
+const SK='cktc-'; // where progress is saved; changing it would wipe everyone's
 const dayNo=(y,m,d)=>Math.round(Date.UTC(y,m-1,d)/864e5),START=dayNo(...FIRST_DAY.split('-').map(Number));
 // which case belongs to today, by the player's own calendar
 const today=()=>{const d=new Date;return dayNo(d.getFullYear(),d.getMonth()+1,d.getDate())-START};
@@ -207,11 +202,8 @@ const READ=15,WRONG=100,points=()=>Math.max(100,Math.round(100+800*Math.pow(.5,M
 /* How you compare with everyone else. Only the live site sends results: a random id for this browser, the case, lives, time and wrong accusations.
    The key below is meant to be public. The database only accepts a first result and answers with where it ranks. */
 const DB='https://dscdqndmmglbbofpuciy.supabase.co/rest/v1/rpc/submit_result',KEY='sb_publishable_2u1vL5aA_ANVGOICtRtppw_Lt3_lXVs';
-// made-up players, for ?test
-function pretend(f,i){const b=[14,96,221,307,238,151,92,60,38,23],n=b.reduce((x,y)=>x+y,0),m=Math.min(9,Math.floor(f.t/30)),slow=b.slice(m+1).reduce((x,y)=>x+y,0)+b[m]*.5,c=CASES[i],a=c.w.map((_,x)=>x===c.kill?640:90+x*70);
-  return{players:n,rank:Math.round(n-slow),beat:Math.floor(100*slow/n),mid:118,bins:b,accused:a}}
 async function rank(i){
-  const f=firsts[i];if(!f||f.t==null)return null;if(TEST)return pretend(f,i);if(location.hostname!=='mushfichowdhury.github.io')return null;
+  const f=firsts[i];if(!f||f.t==null)return null;if(location.hostname!=='mushfichowdhury.github.io')return null;
   try{let me=localStorage.getItem(SK+'player');if(!me){me=crypto.randomUUID();localStorage.setItem(SK+'player',me)}
     const x=await fetch(DB,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_case:`case-${i+1}`,p_player:me,p_lives:f.l,p_secs:f.t,p_wrong:f.w||0,p_accused:f.a??null}),signal:AbortSignal.timeout(8000)});
     if(!x.ok)return null;const o=await x.json();const all=store.get();if(all[i]&&!all[i].s){all[i].s=1;store.put(all);if(firsts[i])firsts[i].s=1}return o}catch(_){return null}}
@@ -222,8 +214,8 @@ function compare(o){if(!o||!o.bins)return'';if(o.players<2)return'You’re the f
 /* Days in a row with that day's own case solved: {last: case number, run, best}. Past cases don't count. */
 const days={get(){try{const d=JSON.parse(localStorage.getItem(SK+'days')||'null')||{run:0,best:0};if(typeof d.last==='string')d.last=dayNo(...d.last.split('-').map(Number))-START;return d}catch(_){return{run:0,best:0}}},
   add(i){const d=this.get(),had=d.best||0;if(d.last>=i)return;d.run=d.last===i-1?d.run+1:1;d.last=i;d.best=Math.max(had,d.run);try{localStorage.setItem(SK+'days',JSON.stringify(d))}catch(_){}},
-  run(){const d=this.get();return d.last>=today()-1||TEST?d.run:0},best(){return this.get().best||0}};
-const played=()=>Object.keys(store.get()).filter(i=>CASES[i]).length,owned=x=>TEST||played()>=x.need;
+  run(){const d=this.get();return d.last>=today()-1?d.run:0},best(){return this.get().best||0}};
+const played=()=>Object.keys(store.get()).filter(i=>CASES[i]).length,owned=x=>played()>=x.need;
 function dress(id){wearing=id;hatted();try{localStorage.setItem(SK+'wear',id)}catch(_){}}
 /* A title for how fast you were. */
 const TITLES=[[30,'Cat burglar','In and out before anyone noticed.'],[60,'Top cat','Nothing gets past you.'],[120,'Curious cat','You asked all the right questions.'],[210,'Cool cat','You never looked rushed.'],[360,'Cat nap','You closed your eyes for a bit, didn’t you?'],[1/0,'House cat','You got there. After dinner.']];
@@ -241,7 +233,8 @@ let openMem={};
 const saved={get(){try{return JSON.parse(localStorage.getItem(SK+'open')||'{}')||{}}catch(_){return openMem}},put(o){openMem=o;try{localStorage.setItem(SK+'open',JSON.stringify(o))}catch(_){}}};
 function save(){if(phase!=='play'||practice)return;const o=saved.get();o[k]={t0,time,wrong,first,on:openedOn,groups,order,crossed:[...crossed]};saved.put(o)}
 function forget(i){const o=saved.get();delete o[i];saved.put(o)}
-const YARN=['#ff5a41','#6cc0ff','#ff9ed6','#fff3dc','#b7a1ff','#6fdcc0'];
+// one colour per suspect, by where they start on the board: red at the top, then blue, then green. Until a suspect is tied in, the yarn is plain.
+const YARN=['#ff5a41','#6cc0ff','#b9dd3a','#ff9ed6'],PLAIN='#fff3dc',hue=g=>g[0]==null?PLAIN:YARN[K_().mix[0].indexOf(g[0])];
 const $=s=>document.querySelector(s);
 const K='#15110d',B='#8a5636',G='#b9dd3a';
 const EARS=[1,-1].map(k=>`<g transform="scale(${k} 1)"><path d="M104-20Q122-120 92-148Q80-156 68-142L18-78Z" fill="${K}"/><path d="M90-60Q100-108 86-126L50-82Z" fill="${B}"/></g>`).join('');
@@ -294,12 +287,12 @@ function board(){
     el.querySelectorAll('.chip').forEach(b=>{b.style.fontWeight=900;let f=parseFloat(getComputedStyle(b).fontSize);while((b.scrollWidth>b.clientWidth||b.scrollHeight>b.clientHeight)&&f>12)b.style.fontSize=(f-=.5)+'px';b.style.fontWeight=''})}
   const W=el.clientWidth,cw=(W-40)/3,hh=el.clientHeight/n,ch=hh-6,X=c=>c*(cw+20),Y=r=>r*hh;
   el.querySelectorAll('.chip').forEach(b=>{const c=+b.dataset.c,i=+b.dataset.i,g=of(c,i),r=order[c].indexOf(i),pick=mode==='pick';
-    b.style.transform=`translate(${X(c)}px,${Y(r)}px)`;b.style.setProperty('--c',g?g.col:'');
+    b.style.transform=`translate(${X(c)}px,${Y(r)}px)`;b.style.setProperty('--c',g?hue(g):'');
     b.className='chip'+(g?' t':'')+(sel&&sel.c===c&&sel.i===i?' on':'')+(mode!=='tie'&&!(g&&(pick?size(g)===3:g===acc))?' dim':'')+(pick&&g&&size(g)===3?' pulse':'');
     b.setAttribute('aria-label',label(c,i)+(g?', tied to '+[0,1,2].filter(x=>x!==c&&g[x]!=null).map(x=>label(x,g[x])).join(' and '):''))});
   let s='';groups.forEach(g=>{const cs=[0,1,2].filter(c=>g[c]!=null);for(let j=0;j<cs.length-1;j++){const a=cs[j],b=cs[j+1],x1=X(a)+cw-3,x2=X(b)+3,y1=Y(order[a].indexOf(g[a]))+ch/2,y2=Y(order[b].indexOf(g[b]))+ch/2,skip=b-a===2;
     const d=skip?`M${x1} ${y1}C${x1+26} ${y1} ${x1+8} ${y1+ch/2+4} ${x1+34} ${y1+ch/2+3}H${x2-34}C${x2-8} ${y2+ch/2+4} ${x2-26} ${y2} ${x2} ${y2}`:`M${x1} ${y1}Q${(x1+x2)/2} ${(y1+y2)/2+9} ${x2} ${y2}`;
-    s+=`<path class="yarn${fresh===g?' new':''}" pathLength="1" d="${d}" stroke="${g.col}" ${mode!=='tie'&&!(mode==='pick'?size(g)===3:g===acc)?'opacity=".3"':''}/>`}});
+    s+=`<path class="yarn${fresh===g?' new':''}" pathLength="1" d="${d}" stroke="${hue(g)}" ${mode!=='tie'&&!(mode==='pick'?size(g)===3:g===acc)?'opacity=".3"':''}/>`}});
   el.querySelector('svg').innerHTML=s;fresh=null}
 function say(h){$('#msg').innerHTML=`<span>${h}</span>`}
 function clues(){$('#clues').innerHTML=K_().c.map(c=>c.replace(/ \{.*?\}/g,'')).map((c,i)=>`<button data-i="${i}" aria-pressed="${crossed.has(i)}" class="${i===K_().c.length-1?'end ':''}${crossed.has(i)?'x':''}">${c}</button>`).join('');squeeze()}
@@ -315,11 +308,10 @@ function tie(a,b){ // join two chips and whatever they were already tied to; the
   groups=groups.filter(x=>x!==A&&x!==B);
   [0,1,2].forEach(c=>{g[c]=c===a.c?a.i:c===b.c?b.i:keep[c]!=null?keep[c]:lose[c]!=null?lose[c]:null});
   // anything pushed out keeps its own partner if it still has one
-  [A,B].forEach(o=>{const left={};let n=0;[0,1,2].forEach(c=>{if(o[c]!=null&&g[c]!==o[c]){left[c]=o[c];n++}});if(n>1)groups.push({...left,col:o.col})});
-  const taken=groups.map(x=>x.col);g.col=[A.col,B.col].find(c=>c&&!taken.includes(c))||YARN.find(c=>!taken.includes(c))||YARN[0];
+  [A,B].forEach(o=>{const left={};let n=0;[0,1,2].forEach(c=>{if(o[c]!=null&&g[c]!==o[c]){left[c]=o[c];n++}});if(n>1)groups.push(left)});
   groups.push(g);fresh=g;
   if(full().length===N()-1&&groups.length===N()-1){ // only one of each left, so they tie themselves
-    const l={col:YARN.find(c=>!groups.some(x=>x.col===c))};[0,1,2].forEach(c=>l[c]=[...Array(N()).keys()].find(i=>!of(c,i)));groups.push(l);return[g,true]}
+    const l={};[0,1,2].forEach(c=>l[c]=[...Array(N()).keys()].find(i=>!of(c,i)));groups.push(l);return[g,true]}
   return[g,false]}
 function tap(c,i){
   if(phase!=='play')return;
@@ -348,22 +340,19 @@ function tock(force){const l=lives();$('#pts').textContent=time<3600?mmss(time):
 let busy=false;
 const clock=()=>{time=Math.max(time,(Date.now()-t0)/1000)},tick=()=>{if(phase==='play'){clock();tock()}};
 setInterval(tick,200);addEventListener('visibilitychange',tick);addEventListener('pagehide',save);
-// Only with ?test. Skipping forgets the case, so it opens fresh next time.
-$('#skipbox').hidden=!TEST;
 // back to an untied board with no clues crossed off; the clock and lives carry on
 $('#reset').onclick=()=>{if(busy)return;groups=[];order=K_().mix.map(a=>[...a]);crossed=new Set;mode='tie';acc=sel=null;tied=false;clues();say('All untied. Tap two things that go together.');draw()};
 $('#exit').onclick=()=>{if(!busy)drills()};
-$('#skip').onclick=()=>{if(!busy){forget(k);start(isDrill(k)?DRILL+(k-DRILL+1)%PRACTICE.length:(k+1)%CASES.length)}};
 function start(i){k=i;firsts=store.get();practice=isDrill(i)||firsts[i]!=null;const n=caseAt(i).w.length,o=practice?null:saved.get()[i],on=!!o&&o.t0>0;
   groups=[];order=caseAt(i).mix.map(a=>[...a]);sel=null;mode='tie';acc=null;crossed=new Set;time=0;wrong=0;first=null;openedOn=today();t0=Date.now();busy=false;phase='play';
   if(on){t0=o.t0;time=o.time||0;wrong=o.wrong||0;first=o.first??null;openedOn=o.on??-1;clock();
     if(Array.isArray(o.groups)&&Array.isArray(o.order)&&o.order.length===3&&o.order.every(a=>a.length===n)){groups=o.groups;order=o.order;crossed=new Set(o.crossed)}}
-  show('play');$('#play').classList.toggle('four',n>3);$('#exitbox').hidden=!isDrill(i);$('#skip').style.left=isDrill(i)?'56px':'';$('#top span').textContent=isDrill(i)?drillName(i):`Case ${i+1}`;tock(true);
+  show('play');$('#play').classList.toggle('four',n>3);$('#exitbox').hidden=!isDrill(i);$('#top span').textContent=isDrill(i)?drillName(i):`Case ${i+1}`;tock(true);
   say(on?'Welcome back. The clock kept running.':Object.keys(firsts).length?'Tap two things that go together.':'Start with the first clue. <b>Tap the two things it ties together.</b>');board();act();clues();look();save()}
 const show=id=>['home','ready','play','end','why','res','past','wear','drills'].forEach(x=>$('#'+x).hidden=x!==id);
 function fit(el,max){const w=el.clientWidth-36;el.querySelectorAll('span').forEach(s=>{if(s.classList.contains('s'))return;s.style.fontSize='100px';s.style.position='absolute';const z=w/s.getBoundingClientRect().width*100;s.style.position='';s.style.fontSize=Math.min(z,max)+'px'})}
 let prize=null,hadBest=null;
-function win(){clock();shown=lives();prize=null;phase='end';firsts=store.get();if(isDrill(k)){hadBest=bests.add(k,Math.floor(time));return render()}practice=firsts[k]!=null;if(!practice){firsts[k]={l:shown,t:Math.floor(time),w:wrong,a:first};store.put(firsts);if(TEST)days.add((days.get().last??-1)+1);else if(openedOn===k)days.add(k);prize=OUTFITS.find(x=>x.need&&x.need===played())||null;if(prize)dress(prize.id)}forget(k);render()}
+function win(){clock();shown=lives();prize=null;phase='end';firsts=store.get();if(isDrill(k)){hadBest=bests.add(k,Math.floor(time));return render()}practice=firsts[k]!=null;if(!practice){firsts[k]={l:shown,t:Math.floor(time),w:wrong,a:first};store.put(firsts);if(openedOn===k)days.add(k);prize=OUTFITS.find(x=>x.need&&x.need===played())||null;if(prize)dress(prize.id)}forget(k);render()}
 // after a case: today's, if it's still waiting, or your results, or more past cases
 const solved=i=>firsts[i]!=null,waiting=()=>daily()>=0&&!solved(daily());
 const onward=()=>isDrill(k)?k-DRILL+1<PRACTICE.length?['Next one',()=>ready(k+1,drills)]:['Practice',()=>drills()]:k===daily()?['My results',()=>results(k)]:waiting()?['Today’s case',()=>ready(daily(),()=>{phase='end';render()})]:['Past cases',()=>past()];
@@ -380,7 +369,7 @@ function render(){
   const f=firsts[k],c=K_(),s=c.sol[c.kill],T=c.t[s[0]][1].match(/^(a|an|some) (.+)$/),P=c.p[s[1]][1].match(/^(in the|at the|on the|in|at|on) (.+)$/),E=$('#end'),[word,go]=onward();show('end');
   E.innerHTML=`<div id="cover"><span class="s">It was</span><span>${c.w[c.kill].toUpperCase()}</span><span class="s">${P[1]}</span><span>${P[2].toUpperCase()}</span><span class="s">with ${T[1]}</span><span>${T[2].toUpperCase()}</span></div>
   <div class="cat" id="ec"></div><div class="links"><button id="mr">${isDrill(k)?'All practice':k===daily()?'Past cases':'My results'}</button><button id="how">Clues explained</button></div>
-  <div class="body"><div class="n">Solved in ${mmss(time)}</div><div id="nine" aria-hidden="true">${pips(shown,1)}</div><p>${isDrill(k)?`${left(shown)[0].toUpperCase()+left(shown).slice(1)}${wrong?`, with ${wrong} wrong ${wrong===1?'accusation':'accusations'}`:', first try'}. ${hadBest==null?'Just practice, so it doesn’t count.':Math.floor(time)<hadBest?`<b>Your best yet!</b> It was ${mmss(hadBest)}.`:`Your best is <b>${mmss(hadBest)}</b>.`}`:practice?`Practice run. Your first go, <b>${f.t!=null?mmss(f.t):left(f.l)}</b>, is the one that counts.`:`Satisfaction brought him back with <b>${left(shown)}</b>${wrong?` and ${wrong} wrong ${wrong===1?'accusation':'accusations'}`:', first try'}.`}${!practice&&(openedOn===k||TEST)&&days.run()>1?` ${days.run()} days in a row!`:''}${prize?` <b>Sirius earned a ${prize.name.toLowerCase()}!</b>`:''}<b id="vs"></b></p>
+  <div class="body"><div class="n">Solved in ${mmss(time)}</div><div id="nine" aria-hidden="true">${pips(shown,1)}</div><p>${isDrill(k)?`${left(shown)[0].toUpperCase()+left(shown).slice(1)}${wrong?`, with ${wrong} wrong ${wrong===1?'accusation':'accusations'}`:', first try'}. ${hadBest==null?'Just practice, so it doesn’t count.':Math.floor(time)<hadBest?`<b>Your best yet!</b> It was ${mmss(hadBest)}.`:`Your best is <b>${mmss(hadBest)}</b>.`}`:practice?`Practice run. Your first go, <b>${f.t!=null?mmss(f.t):left(f.l)}</b>, is the one that counts.`:`Satisfaction brought him back with <b>${left(shown)}</b>${wrong?` and ${wrong} wrong ${wrong===1?'accusation':'accusations'}`:', first try'}.`}${!practice&&openedOn===k&&days.run()>1?` ${days.run()} days in a row!`:''}${prize?` <b>Sirius earned a ${prize.name.toLowerCase()}!</b>`:''}<b id="vs"></b></p>
   <div class="two">${isDrill(k)?`<button class="go" id="next">${word}</button><button class="go alt" id="again">Try again</button>`:`<button class="go" id="share">${touch?'Share':'Copy'} my score</button><button class="go alt" id="next">${word}</button>`}</div></div>`;
   catSvg($('#ec'),{mood:'happy',lost:9-shown});const cv=$('#end #cover');fit(cv,Math.min(130,(cv.clientHeight-3*parseFloat(getComputedStyle(cv.querySelector('.s')).fontSize)*1.05-14-(wearing?16:0))/3/.9));
   if(isDrill(k)){$('#again').onclick=()=>start(k);$('#next').onclick=go;$('#how').onclick=()=>why(k,()=>{phase='end';render()});$('#mr').onclick=()=>drills();return}
@@ -404,7 +393,7 @@ function ready(i,back=home){firsts=store.get();if(!solved(i)&&saved.get()[i])ret
 function why(i,back){phase='why';redo=()=>why(i,back);show('why');const c=caseAt(i),n=c.c.length;
   $('#why').innerHTML=`<h2>What the clues meant</h2><div class="strips">${c.c.map((x,j)=>`<p class="${j===n-1?'end':''}">${x.replace(/\{(.*?)\}/g,'<mark>$1</mark>')}</p>`).join('')}</div><div class="cat" id="wc"></div><div class="body"><button class="go" id="wb">Back</button></div>`;
   catSvg($('#wc'),{mood:'wide',lost:9-(firsts[i]?.l??9)});$('#wb').onclick=()=>back()}
-function past(back=home){phase='past';firsts=store.get();redo=()=>past(back);const open=saved.get(),top=TEST?CASES.length:Math.min(today(),CASES.length);show('past');
+function past(back=home){phase='past';firsts=store.get();redo=()=>past(back);const open=saved.get(),top=Math.min(today(),CASES.length);show('past');
   $('#past').innerHTML=`<h2>Past cases</h2><p class="sub">Play any you missed. They don’t count towards your streak.</p><div class="strips">${[...Array(top).keys()].reverse().map(i=>{const f=firsts[i];return`<button class="${f?'done':''}" data-i="${i}"><b>${i+1}</b><span>${dateOf(i)}</span><em>${f?f.t!=null?mmss(f.t):left(f.l):open[i]?'Unfinished':'Play'}</em></button>`}).join('')}</div><div class="cat" id="pac"></div><div class="body"><button class="go" id="pab">Back</button></div>`;
   catSvg($('#pac'),{mood:'wide'});$('#past .strips').onclick=e=>{const b=e.target.closest('button');if(b){const i=+b.dataset.i;solved(i)?results(i):ready(i,()=>past(back))}};$('#pab').onclick=()=>back()}
 function drills(back=home){phase='drills';redo=()=>drills(back);const o=bests.get();show('drills');
@@ -446,8 +435,8 @@ async function demo(){
     let ord=DEMO.col.map(c=>[...c]),tied={},lines=[];
     box.innerHTML='<svg class="ln"></svg>'+DEMO.col.map((c,x)=>c.map(n=>`<div class="chip" data-n="${n}" data-c="${x}">${n}</div>`).join('')).join('');
     const W=box.clientWidth,cw=(W-40)/3,H=box.clientHeight/2,ch=parseFloat(getComputedStyle(box.querySelector('.chip')).height),X=c=>c*(cw+20),el=n=>box.querySelector(`[data-n="${n}"]`),row=(c,n)=>ord[c].indexOf(n);
-    const lay=()=>{box.querySelectorAll('.chip').forEach(e=>{const c=+e.dataset.c,n=e.dataset.n;e.style.transform=`translate(${X(c)}px,${row(c,n)*H}px)`;e.style.setProperty('--c','#ff5a41');e.classList.toggle('t',!!tied[n])});
-      box.querySelector('.ln').innerHTML=lines.map(([c,n],i)=>{const y=row(c,n)*H+ch/2,a=X(c)+cw-3,b=X(c+1)+3;return `<path class="yarn${i===lines.length-1?' new':''}" pathLength="1" d="M${a} ${y}Q${(a+b)/2} ${y+9} ${b} ${y}" stroke="#ff5a41"/>`}).join('')};
+    const lay=()=>{const col=tied['Mozart']?YARN[1]:PLAIN;box.querySelectorAll('.chip').forEach(e=>{const c=+e.dataset.c,n=e.dataset.n;e.style.transform=`translate(${X(c)}px,${row(c,n)*H}px)`;e.style.setProperty('--c',col);e.classList.toggle('t',!!tied[n])});
+      box.querySelector('.ln').innerHTML=lines.map(([c,n],i)=>{const y=row(c,n)*H+ch/2,a=X(c)+cw-3,b=X(c+1)+3;return `<path class="yarn${i===lines.length-1?' new':''}" pathLength="1" d="M${a} ${y}Q${(a+b)/2} ${y+9} ${b} ${y}" stroke="${col}"/>`}).join('')};
     const press=n=>el(n).classList.add('on');
     const join=(s)=>{const[c1,n1]=s.a,[c2,n2]=s.b,keep=tied[n2]?row(c2,n2):tied[n1]?row(c1,n1):row(c1,n1);
       [[c1,n1],[c2,n2]].forEach(([c,n])=>{const o=ord[c],at=o.indexOf(n);[o[at],o[keep]]=[o[keep],o[at]];tied[n]=1});lines.push([Math.min(c1,c2),c1<c2?n1:n2]);box.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));lay()};
@@ -468,7 +457,7 @@ async function demo(){
 function home(){phase='home';firsts=store.get();redo=home;show('home');const n=daily(),new_=!Object.keys(firsts).length,on=waiting();
   $('#pitch').innerHTML=on?'Work out <b>who killed Sirius, with what and where.</b> Be quick: his nine lives slip away while you think.':n<0?'<b>No case today.</b> More are on the way. Until then, try one you missed.':`You solved today’s case. <b>Next one in <span class="cd">${untilNext()}</span></b>`;
   const st=$('#start');st.textContent=on?new_?'Open today’s case':'Today’s case':n<0?'Past cases':'My results';st.onclick=()=>on?ready(n):n<0?past():results(n);
-  const two=!new_&&n>=0;$('#hpast').hidden=!two;$('#hb').classList.toggle('solo',!two);$('#hpast').onclick=()=>past();$('#hwear').hidden=new_&&!TEST;$('#hwear').onclick=()=>closet();$('#hdrill').onclick=()=>drills();
+  const two=!new_&&n>=0;$('#hpast').hidden=!two;$('#hb').classList.toggle('solo',!two);$('#hpast').onclick=()=>past();$('#hwear').hidden=new_;$('#hwear').onclick=()=>closet();$('#hdrill').onclick=()=>drills();
   catSvg($('#hc'),{mood:'wide'});
   // the clue strip only takes the room its longest demo clue needs; the title gets the rest
   const dc=$('#dclue');dc.style.minHeight='0';dc.style.minHeight=Math.max(...DEMO.steps.map(x=>{dc.innerHTML=`<span>${x.t}</span>`;return dc.offsetHeight}))+'px';dc.innerHTML='';

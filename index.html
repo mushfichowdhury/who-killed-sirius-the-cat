@@ -413,7 +413,7 @@ function ready(i,back=home){firsts=store.get();if(!solved(i)&&saved.get()[i])ret
   <p>“Nowhere near a pyramid” means it <b>wasn’t</b> in <mark>Egypt</mark>.</p>
   <p>Tap two things to tie them together. <b>You only need the killer’s row</b>, not all ${n===4?'twelve':'nine'} tiles.</p>
   <p class="end">The black clue says where Sirius was found. Whoever was there is the killer!</p>
-  <div class="aim">Connect the <mark>who</mark>, <mark>what</mark> and <mark>where</mark> to find the right combination to accuse.</div></div>
+  <div class="aim">Tie the <mark>who</mark>, <mark>what</mark> and <mark>where</mark> to find the right combination to accuse.</div></div>
   <div class="cat" id="yc"></div><div class="links"><button id="yb">Back</button></div>
   <div class="body"><h2>${['','','','Three','Four'][n]} suspects. One dead cat.</h2><p>A wrong accusation costs 30 seconds. <b>${dr?'Take your time, this one’s just for practice.':'The clock starts when you do.'}</b></p><button class="go" id="yes">Start</button></div>`;
   catSvg($('#yc'),{mood:'wide'});grow($('.rules'),1.28);$('#yb').onclick=()=>back();$('#yes').onclick=()=>start(i)}

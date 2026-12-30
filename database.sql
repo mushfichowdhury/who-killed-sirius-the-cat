@@ -1,4 +1,4 @@
--- The database behind "Faster than 84% of players" and the chart of times (on Supabase).
+-- The database behind "Faster than 84% of players" and the chart of cat titles (on Supabase).
 -- Already applied. Kept here so it can be rebuilt.
 create table public.results (
   case_key text not null check (case_key ~ '^[a-z0-9-]{1,20}$'),
@@ -17,11 +17,13 @@ revoke all on public.results from public, anon, authenticated;
 
 -- Saves a first result (later ones for the same case are ignored) and says how its time compares.
 -- secs already includes 30 seconds for each wrong accusation.
--- bins: how many players finished in each half minute, 0:00-0:29 up to 4:30 and over.
+-- cats: how many players got each title, fastest first, then Alley cat (two or more wrong accusations).
+--       The steps must match TITLES in index.html.
+-- bins: how many players finished in each half minute. The page no longer uses it.
 -- accused: how many players accused each suspect first.
 create function public.submit_result(p_case text, p_player uuid, p_lives int, p_secs int, p_wrong int, p_accused int default null)
 returns json language plpgsql security definer set search_path = '' as $$
-declare me public.results; n int; faster int; slower int; mid int; b json; a json;
+declare me public.results; n int; faster int; slower int; mid int; b json; a json; t json;
 begin
   insert into public.results (case_key, player, lives, secs, wrong, accused)
   values (p_case, p_player, p_lives, least(p_secs, 86400), least(p_wrong, 99), p_accused)
@@ -36,8 +38,12 @@ begin
   select json_agg(c order by i) into a from (
     select i, (select count(*) from public.results r where r.case_key = p_case and r.accused = i) as c
     from generate_series(0, 3) i) y;
+  select json_agg(c order by i) into t from (
+    select i, (select count(*) from public.results r where r.case_key = p_case
+      and case when r.wrong > 1 then 6 else width_bucket(r.secs, array[30, 60, 120, 210, 360]) end = i) as c
+    from generate_series(0, 6) i) z;
   return json_build_object('players', n, 'rank', faster + 1, 'beat', case when n > 1 then floor(100.0 * slower / (n - 1)) end,
-                           'secs', me.secs, 'mid', mid, 'bins', b, 'accused', a);
+                           'secs', me.secs, 'mid', mid, 'bins', b, 'accused', a, 'cats', t);
 end $$;
 revoke all on function public.submit_result(text, uuid, int, int, int, int) from public;
 grant execute on function public.submit_result(text, uuid, int, int, int, int) to anon, authenticated;

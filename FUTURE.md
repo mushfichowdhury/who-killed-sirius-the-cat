@@ -27,7 +27,7 @@ Leave the `cktc-` names in the code alone. They're where players' progress is sa
 
 ## Competing
 
-- [x] **"Faster than 84% of players"** and a chart of everyone's times, in Supabase (see `database.sql`).
+- [x] **"Faster than 84% of players"** and a chart of which cat title everyone got, in Supabase (see `database.sql`). If the title times change, change them there too.
 - [x] **Scored on time.** The nine lives show it running out. A wrong accusation adds 30 seconds.
 - [x] **Stop guessing from paying off.** Done: a wrong accusation costs two lives and doesn't say what was wrong.
 - [ ] **Check scores on a server.** The answers and scoring are in the page today, so anyone reading the code can find the killer or fake a score. For comparisons people can trust, the server should hold the answer, time the case and work out the score.

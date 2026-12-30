@@ -102,11 +102,10 @@ section{flex:1;display:flex;flex-direction:column;min-height:0}
 #why .body,#res .body{padding:8px 14px calc(14px + env(safe-area-inset-bottom))}#why{--ch:56px}
 .links #mr{left:8px}
 #res{--ch:72px}.hat #cover{padding-bottom:16px}@media(max-height:720px){.four{--ch:62px}.four #clues{padding:5px 12px 0}.four #msg{min-height:34px}}@media(max-height:620px){.four{--ch:30px}.four #clues{gap:2px;padding:3px 8px 0}.four #clues button{padding:3px 8px 4px}.four #msg{min-height:32px}.four #board{--h:41px}}#res .big{letter-spacing:.01em}#res #cover{text-align:center}#res .title{justify-content:center}#cmp{min-height:1.05em;white-space:normal!important}
-#bars{margin:4px 0 6px}.plot{position:relative;display:grid;grid-template-columns:repeat(10,1fr);gap:4px;align-items:end;height:clamp(84px,17dvh,150px);border-bottom:2px solid #6f6457}
-.bar{position:relative;background:#6f6457;border-radius:3px 3px 0 0;height:calc((100% - 26px)*var(--v));transition:height .5s cubic-bezier(.2,1,.4,1)}.bar.me{background:var(--y);min-height:4px}
-.bar svg{position:absolute;left:50%;bottom:100%;width:26px;height:26px;transform:translateX(-50%);margin-bottom:-2px}
-.plot p{position:absolute;inset:0;display:grid;place-items:center;font-size:17px!important;margin:0!important;text-align:center;color:#cfc6bb;text-wrap:balance}
-.axis{position:relative;height:20px;font-size:14px;color:#cfc6bb}.axis span{position:absolute;top:2px;transform:translateX(-50%);white-space:nowrap}
+/* how many players got each title; yours is the bright one */
+#bars{margin:6px 0 9px;display:grid;gap:clamp(3px,.75dvh,6px);font-size:14px;line-height:1.1;color:#cfc6bb}.bar{display:grid;grid-template-columns:max(78px,5.6em) 84px 1fr;gap:8px;align-items:center;white-space:nowrap}
+.bar b{font:400 17px/1 Lond,Impact,sans-serif}.bar small{font-size:14px;font-variant-numeric:tabular-nums}.bar i{font-style:normal;display:flex;align-items:center;gap:6px;min-width:0;height:17px;font-variant-numeric:tabular-nums}
+.bar i::before{content:'';flex:none;width:calc((100% - 50px)*var(--v));height:100%;background:#6f6457;border-radius:0 3px 3px 0;transition:width .5s cubic-bezier(.2,1,.4,1)}.bar.me{color:#fff}.bar.me b{color:var(--y);font-weight:900}.bar.me i::before{background:var(--y)}.bar.me i{font-weight:750}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:15px;line-height:1.1;color:#cfc6bb;margin:4px 0 10px}.stats b{display:block;font:900 27px/1 Lond,Impact,sans-serif;color:#fff}
 .title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;line-height:1.1;color:#cfc6bb;font-size:16px}.title b{font:900 28px/1 Lond,Impact,sans-serif;color:var(--y)}
 #res p{margin:0 0 8px;font-size:16px;line-height:1.15;min-height:1.15em}#res .next{text-align:center;font-size:18px;margin:0 0 10px}.cd{font-variant-numeric:tabular-nums}#who{text-align:center}
@@ -208,7 +207,7 @@ async function rank(i){
     const x=await fetch(DB,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_case:`case-${i+1}`,p_player:me,p_lives:f.l,p_secs:f.t,p_wrong:f.w||0,p_accused:f.a??null}),signal:AbortSignal.timeout(8000)});
     if(!x.ok)return null;const o=await x.json();const all=store.get();if(all[i]&&!all[i].s){all[i].s=1;store.put(all);if(firsts[i])firsts[i].s=1}return o}catch(_){return null}}
 const nth=n=>n+(['th','st','nd','rd'][n%100>10&&n%100<14?0:n%10]||'th');
-function compare(o){if(!o||!o.bins)return'';if(o.players<2)return'You’re the first to solve this one';
+function compare(o){if(!o||!o.cats)return'';if(o.players<2)return'You’re the first to solve this one';
   if(o.players<10)return o.rank<2?`Fastest of ${o.players} players so far`:`${nth(o.rank)} fastest of ${o.players} players so far`;
   return o.beat>=50?`Faster than ${o.beat}% of players`:`The typical time is ${mmss(o.mid)}`}
 /* Days in a row with that day's own case solved: {last: case number, run, best}. Past cases don't count. */
@@ -412,13 +411,15 @@ function results(i=seen){phase='res';redo=()=>results(i);firsts=store.get();seen
   <div class="stats"><div><b>${run}</b>${run===1?'day':'days'} in a row</div><div><b>${Math.max(days.best(),run)}</b>best streak</div><div><b>${avg}</b>average time</div></div>
   <p class="next">${waiting()?'Today’s case is waiting.':daily()<0?'More cases are on the way.':`Next case in <b class="cd">${untilNext()}</b>`}</p>
   <div class="two"><button class="go alt" id="rx">Home</button><button class="go" id="rs">${touch?'Share':'Copy'} my score</button></div></div>`;
-  catSvg($('#rc'),{mood:'happy',lost:9-f.l});const cv=$('#res #cover');fit(cv,Math.min(150,(cv.clientHeight-parseFloat(getComputedStyle(cv.querySelector('.s')).fontSize)*2.3-14)/.9));
+  catSvg($('#rc'),{mood:'happy',lost:9-f.l});if(f.t!=null)bars(null,f);const cv=$('#res #cover');fit(cv,Math.min(150,(cv.clientHeight-parseFloat(getComputedStyle(cv.querySelector('.s')).fontSize)*2.3-14)/.9));
   $('#rp').onclick=()=>past(()=>results(i));$('#rh').onclick=()=>why(i,()=>results(i));$('#rx').onclick=home;
-  const got=Promise.resolve(f.t!=null?rank(i):null);let cmp='';if(f.t!=null){bars(null,f,'');got.then(o=>{if(phase!=='res'||seen!==i)return;cmp=compare(o);$('#cmp').textContent=cmp;$('#who').textContent=gossip(o,i);bars(o&&o.bins?o:null,f,o&&o.bins?'':'Everyone else’s times can’t be loaded right now.')})}
+  const got=Promise.resolve(f.t!=null?rank(i):null);let cmp='';if(f.t!=null){got.then(o=>{if(phase!=='res'||seen!==i)return;cmp=compare(o);$('#cmp').textContent=cmp;const all=o&&o.cats?o:null;$('#who').textContent=all?gossip(o,i):'Everyone else’s times can’t be loaded right now.';bars(all,f)})}
   $('#rs').onclick=e=>send(e.currentTarget,brag(i,cmp));}
-function bars(o,f,note){const e=$('#bars'),mine=f.t==null?-1:Math.min(9,Math.floor(f.t/30)),c=o?o.bins:Array(10).fill(0),top=Math.max(1,...c);
-  e.innerHTML=`<div class="plot">${c.map((n,i)=>`<div class="bar${o&&i===mine?' me':''}" style="--v:${n/top}">${o&&i===mine?pip(1,1):''}</div>`).join('')}${note?`<p>${note}</p>`:''}</div><div class="axis">${[1,2,3,4].map(m=>`<span style="left:${m*20}%">${m} min</span>`).join('')}</div>`;
-  if(o){e.setAttribute('role','img');e.setAttribute('aria-label',`Chart of how long ${o.players} ${o.players===1?'player':'players'} took. You took ${mmss(f.t)}. The typical time is ${mmss(o.mid)}.`)}}
+// each title with its time range. A few players are counted; a crowd gets percentages.
+const SPANS=['under 0:30','0:30 – 1:00','1:00 – 2:00','2:00 – 3:30','3:30 – 6:00','over 6:00','2+ wrong'];
+function bars(o,f){const e=$('#bars'),names=[...TITLES.map(t=>t[1]),'Alley cat'],mine=names.indexOf(titleFor(f)[1]),c=o?o.cats:Array(7).fill(0),all=c.reduce((x,y)=>x+y,0),top=Math.max(1,...c),show=n=>!o?'':all<50?n||'':n&&n/all<.01?'<1%':n?Math.round(n/all*100)+'%':'';
+  e.innerHTML=names.map((n,i)=>`<div class="bar${i===mine?' me':''}"><b>${n}</b><small>${SPANS[i]}</small><i style="--v:${c[i]/top}">${o&&i===mine&&all<50?`${c[i]} of ${all}`:show(c[i])}</i></div>`).join('');
+  if(o){e.setAttribute('role','img');e.setAttribute('aria-label',`How ${o.players} ${o.players===1?'player':'players'} did: ${names.map((n,i)=>`${n}, ${SPANS[i]}: ${show(c[i])||0}`).join('; ')}. You were a ${names[mine]}, in ${mmss(f.t)}. The typical time is ${mmss(o.mid)}.`)}}
 /* The title: three lines, all exactly the same width, each sized from its real ink edges. */
 function title(){const c=document.createElement('canvas').getContext('2d');c.font='900 100px Lond,Impact,sans-serif';
   return['WHO KILLED','SIRIUS','THE CAT?'].map(t=>{const m=c.measureText(t),l=-m.actualBoundingBoxLeft,r=m.actualBoundingBoxRight;return{t,l,w:r-l,up:m.actualBoundingBoxAscent,h:m.actualBoundingBoxAscent+m.actualBoundingBoxDescent}})}

@@ -102,7 +102,7 @@ section{flex:1;display:flex;flex-direction:column;min-height:0}
 #why .body,#res .body{padding:8px 14px calc(14px + env(safe-area-inset-bottom))}#why{--ch:56px}
 .links #mr{left:8px}
 #hnote{display:block;margin:2px auto calc(-10px - min(env(safe-area-inset-bottom),6px));padding:8px 14px;font:500 14px/1 Sofia,sans-serif;color:#cfc6bb;text-decoration:underline;text-underline-offset:3px}
-#note{--ch:56px}#note h2{font:900 clamp(28px,9vw,40px)/1 Lond,Impact,sans-serif;padding:16px 16px 8px}#note .strips{flex:1;min-height:0;overflow-y:auto;padding:4px 14px 10px;display:flex;flex-direction:column;gap:6px}#note p{background:var(--w);padding:8px 12px 9px;font-size:17px;line-height:1.3;font-weight:500}#note p b{font-weight:800}#note a{color:inherit;text-underline-offset:3px}#note code{font:inherit;font-weight:700;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}#note .body{padding:8px 14px calc(14px + env(safe-area-inset-bottom))}
+#note{--ch:56px}#note h2{font:900 clamp(28px,9vw,40px)/1 Lond,Impact,sans-serif;padding:16px 16px 8px}#note .strips{flex:1;min-height:0;overflow-y:auto;padding:4px 14px 10px;display:flex;flex-direction:column;gap:6px}#note p{background:var(--w);padding:8px 12px 9px;font-size:17px;line-height:1.3;font-weight:500}#note p b{font-weight:800}#note a{color:inherit;text-underline-offset:3px}#note .body{padding:8px 14px calc(14px + env(safe-area-inset-bottom))}
 #res{--ch:72px}.hat #cover{padding-bottom:16px}@media(max-height:720px){.four{--ch:62px}.four #clues{padding:5px 12px 0}.four #msg{min-height:34px}}@media(max-height:620px){.four{--ch:30px}.four #clues{gap:2px;padding:3px 8px 0}.four #clues button{padding:3px 8px 4px}.four #msg{min-height:32px}.four #board{--h:41px}}#res .big{letter-spacing:.01em}#res #cover{text-align:center}#res .title{justify-content:center}#cmp{min-height:1.05em;white-space:normal!important}
 /* how many players got each title; yours is the bright one */
 #bars{margin:6px 0 9px;display:grid;gap:clamp(3px,.75dvh,6px);font-size:14px;line-height:1.1;color:#cfc6bb}.bar{display:grid;grid-template-columns:max(78px,5.6em) 84px 1fr;gap:8px;align-items:center;white-space:nowrap}
@@ -412,13 +412,13 @@ function why(i,back){phase='why';redo=()=>why(i,back);show('why');const c=caseAt
   catSvg($('#wc'),{mood:'wide',lost:9-(firsts[i]?.l??9)});$('#wb').onclick=()=>back()}
 function privacy(){phase='note';redo=privacy;show('note');let me='';try{me=localStorage.getItem(SK+'player')||''}catch(_){}
   const to=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+  // the message starts with their ID filled in, so it's clear whose scores to delete
+  const ask='https://github.com/mushfichowdhury/who-killed-sirius-the-cat/issues/new'+(/^[0-9a-f-]{36}$/.test(me)?'?body='+encodeURIComponent(`\n\nMy random ID: ${me}`):'');
   $('#note').innerHTML=`<h2>Privacy</h2><div class="strips" tabindex="0">
   <p><b>No names, emails, ads or tracking.</b> There’s nothing to sign up for.</p>
-  <p><b>Saved in your browser:</b> your scores, streak, outfits and unfinished cases. Clearing your browser data erases them.</p>
-  <p><b>Sent when you first solve a daily case:</b> your time, lives left, wrong accusations and who you accused first, saved with the date and a random ID. That’s how the game compares you with everyone else. Practice is never sent.</p>
-  <p><b>To block fake scores,</b> the game turns your internet address into a scrambled code and deletes it within about a day.</p>
-  <p><b>Who runs what:</b> ${to('https://docs.github.com/site-policy/privacy-policies/github-privacy-statement','GitHub')} hosts the game and ${to('https://supabase.com/privacy','Supabase')} stores the scores. Like any website, they can see your internet address.</p>
-  <p><b>Questions, or want your scores deleted?</b> ${to('https://github.com/mushfichowdhury/who-killed-sirius-the-cat/issues','Leave a message on GitHub')}${/^[0-9a-f-]{36}$/.test(me)?` with your random ID: <code>${me}</code>`:''}. Backup copies are gone within 90 days.</p>
+  <p><b>Your progress stays in your browser.</b> When you first solve a daily case, your result is saved with a random ID so the game can show how you compare.</p>
+  <p><b>The game runs on ${to('https://docs.github.com/site-policy/privacy-policies/github-privacy-statement','GitHub')} and ${to('https://supabase.com/privacy','Supabase')}.</b> They can see your internet address, and the game uses it for up to a day to block fake scores.</p>
+  <p><b>Questions, or want your scores deleted?</b> ${to(ask,'Leave a message on GitHub')}.</p>
   </div><div class="cat" id="nc"></div><div class="body"><button class="go" id="nb">Back</button></div>`;
   catSvg($('#nc'),{mood:'wide'});$('#nb').onclick=home}
 function past(back=home){phase='past';firsts=store.get();redo=()=>past(back);const open=saved.get(),top=Math.min(today(),CASES.length);show('past');

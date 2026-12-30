@@ -41,7 +41,7 @@ Leave the `cktc-` names in the code alone. They're where players' progress is sa
 
 - [x] **Weekly backups** of the scores and every case, kept in the database for eight weeks.
 - [ ] **A backup outside Supabase,** in case the whole project is lost.
-- [x] **A privacy note** on the start screen. Update it whenever the game saves something new, and before adding ads or sign-in.
+- [x] **A privacy note** on the start screen. If someone asks for their scores to be deleted, delete the rows in `results` with their ID. Backup copies disappear within 90 days. Update it whenever the game saves something new, and before adding ads or sign-in.
 
 ## Accounts
 

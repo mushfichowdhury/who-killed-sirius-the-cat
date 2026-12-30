@@ -10,6 +10,7 @@ Read this before writing or changing any case, daily or practice. When a player 
 - If a friend might ask "who's that?", pick someone else. *Dropped: Tchaikovsky, Phileas Fogg, Maid Marian.*
 - Describe them by the first thing people think of. *Good: "the green ogre", "Luke Skywalker's father". Bad: "the one who melted when she got wet".*
 - Use each person in only one case.
+- No cats. The last clue says "The cat was found…", which has to mean Sirius. *Dropped: the Cheshire Cat, the Cat in the Hat.*
 
 ## Places
 
@@ -41,8 +42,9 @@ Read this before writing or changing any case, daily or practice. When a player 
 
 ## Shape and difficulty
 
-- Three suspects, three weapons and three places. Four took too long.
+- Daily cases have three suspects, three weapons and three places. Four took too long.
 - Four clues, then a last one that says where Sirius was found.
+- Practice cases 11 to 20 have four of each, with five clues and then the last one. At least one has to be a group clue, like "neither of the two humans", or there's no single answer.
 - About the same difficulty every day. No harder days, and no hints.
 - Each suspect has a different weapon and a different place.
 
@@ -73,6 +75,10 @@ Before writing new cases, look at the `cases` report in Supabase: Table Editor, 
 - **Quick:** under 0.6 times the usual time. Look for a pair people could guess.
 - `first_accusations` counts who was accused first, in the order suspects are listed in the case. If one innocent suspect gets most of the wrong ones, start with the clues about them.
 - When a case teaches us something, add it to the rules above.
+
+## Practice cases
+
+These are in `cases.js`, since they can be public. If you replace them, change the name in `BESTS` in `index.html`, so old times don't show up on new cases.
 
 ## Add a case
 

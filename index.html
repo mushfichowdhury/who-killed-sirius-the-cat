@@ -195,7 +195,7 @@ section{flex:1;display:flex;flex-direction:column;min-height:0}
 <section id="wear" hidden></section>
 <section id="drills" hidden></section>
 </main>
-<script src="cases.js?v=a6f132a4"></script>
+<script src="cases.js?v=c6a59b9d"></script>
 <script>
 /* You're scored on time, and the nine lives show it running out. Lives come from a hidden 900 (100 each):
    15 seconds to read, then it drains, fast at first and slower later, never below one life.
@@ -208,7 +208,9 @@ const dateOf=i=>new Date((START+i)*864e5).toLocaleDateString('en-US',{timeZone:'
 // practice cases are numbered from 1000 so they never mix with the daily ones
 const DRILL=1000,isDrill=i=>i>=DRILL,caseAt=i=>isDrill(i)?PRACTICE[i-DRILL]:CASES[i],drillName=i=>`Practice ${i-DRILL+1}`;
 // practice times. New practice cases need a new name here (and the last one cleared), or old times show up on them
-const BESTS=SK+'practice2';try{localStorage.removeItem(SK+'practice')}catch(_){}
+const BESTS=SK+'practice3';
+// cases 1 to 3 didn't change in this set, so those times carry over
+try{const o=JSON.parse(localStorage.getItem(SK+'practice2')||'null');if(o){const keep={};for(const i of[0,1,2])if(o[i]!=null)keep[i]=o[i];localStorage.setItem(BESTS,JSON.stringify(keep));localStorage.removeItem(SK+'practice2')}localStorage.removeItem(SK+'practice')}catch(_){}
 const bests={get(){try{return JSON.parse(localStorage.getItem(BESTS)||'{}')||{}}catch(_){return{}}},add(i,t){const o=this.get(),n=i-DRILL,had=o[n];o[n]=had==null?t:Math.min(had,t);try{localStorage.setItem(BESTS,JSON.stringify(o))}catch(_){}return had}};
 const daily=()=>today()<CASES.length?today():-1; // -1: no case written for today
 const untilNext=()=>{const n=new Date,m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),x=Math.max(0,Math.ceil((m-n)/1000));return[x/3600,x/60%60,x%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':')};
@@ -258,7 +260,7 @@ let firsts=store.get();
    The clock is worked out from t0, so reloading, closing the page or switching tabs never stops or restarts it. */
 let openMem={};
 const saved={get(){try{return JSON.parse(localStorage.getItem(SK+'open')||'{}')||{}}catch(_){return openMem}},put(o){openMem=o;try{localStorage.setItem(SK+'open',JSON.stringify(o))}catch(_){}}};
-function save(){if(phase!=='play'||practice)return;const o=saved.get();o[k]={t0,time,wrong,first,on:openedOn,groups,order,crossed:[...crossed]};saved.put(o)}
+function save(){if(phase!=='play'||practice)return;const o=saved.get();o[k]={t0,time,wrong,first,on:openedOn,groups,order,crossed:[...crossed],clues:caseAt(k).c.join('').length};saved.put(o)}
 function forget(i){const o=saved.get();delete o[i];saved.put(o)}
 // one colour per suspect, by where they start on the board: red at the top, then blue, then green. Until a suspect is tied in, the yarn is plain.
 const YARN=['#ff5a41','#6cc0ff','#b9dd3a','#ff9ed6'],PLAIN='#fff3dc',hue=g=>g[0]==null?PLAIN:YARN[K_().mix[0].indexOf(g[0])];
@@ -375,10 +377,10 @@ $('#exit').onclick=()=>{if(!busy)drills()};
 function start(i){k=i;firsts=store.get();practice=isDrill(i)||firsts[i]!=null;const n=caseAt(i).w.length,o=practice?null:saved.get()[i],on=!!o&&o.t0>0;
   groups=[];order=caseAt(i).mix.map(a=>[...a]);sel=null;mode='tie';acc=null;crossed=new Set;time=0;wrong=0;first=null;openedOn=today();t0=Date.now();busy=false;phase='play';
   if(on){t0=o.t0;time=o.time||0;wrong=o.wrong||0;first=o.first??null;openedOn=o.on??-1;clock();
-    if(Array.isArray(o.groups)&&Array.isArray(o.order)&&o.order.length===3&&o.order.every(a=>a.length===n)){groups=o.groups;order=o.order;crossed=new Set(o.crossed)}}
+    if(Array.isArray(o.groups)&&Array.isArray(o.order)&&o.order.length===3&&o.order.every(a=>a.length===n)){groups=o.groups;order=o.order;if(o.clues===caseAt(i).c.join('').length)crossed=new Set(o.crossed)}} // if the clues changed since, start with none crossed off
   show('play');$('#play').classList.toggle('four',n>3);$('#exitbox').hidden=!isDrill(i);$('#top span').textContent=isDrill(i)?drillName(i):`Case ${i+1}`;tock(true);
   if(!practice&&!on)began(i);
-  say(on?'Welcome back. The clock kept running.':Object.keys(firsts).length?'Tap two things that go together.':isDrill(i)?n===4?'<b>Start with the first clue.</b>':'Start with the first clue. <b>Tap the two things it ties together.</b>':'Rule things out, then <b>tap two that go together.</b>');board();act();clues();look();save()}
+  say(on?'Welcome back. The clock kept running.':Object.keys(firsts).length?'Tap two things that go together.':isDrill(i)&&i-DRILL<3?'Start with the first clue. <b>Tap the two things it ties together.</b>':'Rule things out, then <b>tap two that go together.</b>');board();act();clues();look();save()}
 const show=id=>['home','ready','play','end','why','note','res','past','wear','drills'].forEach(x=>$('#'+x).hidden=x!==id);
 function fit(el,max){const w=el.clientWidth-36;el.querySelectorAll('span').forEach(s=>{if(s.classList.contains('s'))return;s.style.fontSize='100px';s.style.position='absolute';const z=w/s.getBoundingClientRect().width*100;s.style.position='';s.style.fontSize=Math.min(z,max)+'px'})}
 let prize=null,hadBest=null;
@@ -440,7 +442,7 @@ function past(back=home){phase='past';firsts=store.get();redo=()=>past(back);con
   catSvg($('#pac'),{mood:'wide'});$('#past .strips').onclick=e=>{const b=e.target.closest('button');if(b){const i=+b.dataset.i;solved(i)?results(i):ready(i,()=>past(back))}};$('#pab').onclick=()=>back()}
 let drillY=0; // come back to the same spot in the list
 function drills(back=home){phase='drills';redo=()=>drills(back);const o=bests.get();show('drills');
-  $('#drills').innerHTML=`<h2>Practice</h2><p class="sub">Warm up on these. None of them count.</p><div class="strips">${PRACTICE.map((c,i)=>`${c.w.length!==(PRACTICE[i-1]||{w:[]}).w.length?`<h3>${c.w.length===3?'Three':'Four'} suspects</h3>`:''}<button class="${o[i]!=null?'done':''}" data-i="${i}"><b>${i+1}</b><span>${c.w.map(x=>x.replace(/^The /,'')).join(', ')}</span><em>${o[i]!=null?mmss(o[i]):'Play'}</em></button>`).join('')}</div><div class="cat" id="dc"></div><div class="body"><button class="go" id="db">Back</button></div>`;
+  $('#drills').innerHTML=`<h2>Practice</h2><p class="sub">The first three are the easiest. None of them count.</p><div class="strips">${PRACTICE.map((c,i)=>`${c.w.length!==(PRACTICE[i-1]||{w:[]}).w.length?`<h3>${c.w.length===3?'Three':'Four'} suspects</h3>`:''}<button class="${o[i]!=null?'done':''}" data-i="${i}"><b>${i+1}</b><span>${c.w.map(x=>x.replace(/^The /,'')).join(', ')}</span><em>${o[i]!=null?mmss(o[i]):'Play'}</em></button>`).join('')}</div><div class="cat" id="dc"></div><div class="body"><button class="go" id="db">Back</button></div>`;
   catSvg($('#dc'),{mood:'wide'});$('#drills .strips').onclick=e=>{const b=e.target.closest('button');if(b){drillY=e.currentTarget.scrollTop;ready(DRILL+ +b.dataset.i,()=>drills(back))}};$('#drills .strips').scrollTop=drillY;$('#db').onclick=()=>{drillY=0;back()}}
 function closet(back=home){phase='wear';redo=()=>closet(back);show('wear');
   $('#wear').innerHTML=`<h2>Sirius’s outfits</h2><p class="sub">${(n=>{const x=OUTFITS.find(x=>x.need>n);return`You’ve solved ${n} ${n===1?'case':'cases'}. ${x?`${x.need-n} more for the ${x.name.toLowerCase()}.`:'You’ve earned them all!'}`})(played())}</p><div class="tiles">${OUTFITS.map(x=>`<button data-id="${x.id}" class="${owned(x)?'':'locked'}" ${x.id===wearing?'aria-pressed="true"':''} ${owned(x)?'':'aria-disabled="true"'}><div class="cat"></div><b>${x.name}</b><small>${x.id===wearing?'Wearing it':owned(x)?'Put it on':`Solve ${x.need} cases`}</small></button>`).join('')}</div><div class="body flat"><button class="go" id="cb">Done</button></div>`;

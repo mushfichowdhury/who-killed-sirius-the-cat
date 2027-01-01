@@ -38,16 +38,18 @@ Read this before writing or changing any case, daily or practice. When a player 
 - **Group clues,** like "in Europe" or "in a city", must be obvious for all three places: the two that count and the one that doesn't.
   - *Dropped from Europe: Reykjavik and Moscow.*
   - Don't mix a group clue with an everyday spot that could be anywhere. An ice rink could be in Europe too.
-- **No giveaways in daily cases.** No clue may tie two tiles together by itself. Players should get there by ruling things out. *Bad: "The green ogre had the weapon that holds paper together." Good: "The green ogre never had the weapon from a French bakery."* Practice cases can have them, since people are learning there.
-- One clue per daily case can name a match in a roundabout way, by ruling out the other two: "neither of the two men had the taco", or "the two women were both in Europe".
+- **No giveaways.** No clue may tie two tiles together by itself. Players should get there by ruling things out. *Bad: "The green ogre had the weapon that holds paper together." Good: "The green ogre never had the weapon from a French bakery."* The only exceptions are practice cases 1 to 3, where people are still learning how clues work.
+- With three suspects, one clue per case can name a match in a roundabout way, by ruling out the other two: "neither of the two men had the taco", or "the two women were both in Europe".
 - Avoid double negatives, like "neither of the two who aren't human".
 - Keep each clue under about 80 characters so it fits on small phones.
 
 ## Shape and difficulty
 
 - Daily cases have three suspects, three weapons and three places. Four took too long.
-- Five clues, then a last one that says where Sirius was found. Four aren't enough for a single answer without giveaways. Cases 1 to 11 had four and were too quick: regulars took about 40 seconds. Aim for 1 to 2 minutes.
-- Practice cases 11 to 20 have four of each, with five clues and then the last one. At least one has to be a group clue, like "neither of the two humans", or there's no single answer.
+- Five clues, then a last one that says where Sirius was found. Four aren't enough for a single answer without giveaways. Cases 1 to 9 had four and were too quick: regulars took about 40 seconds. Aim for 1 to 2 minutes.
+- Practice builds up to the daily cases. 1 to 3 are easy, 4 to 10 are just like a daily case, and 11 to 20 have four of each.
+- With four of each, use six clues and then the last one. Only the killer's weapon and place have to be certain. The other suspects can stay open, since players only need the killer's row, and settling everyone would take too many clues.
+- Mix up the kinds of clue. Four clues in one case that all say "at a famous landmark" get boring.
 - About the same difficulty every day. No harder days, and no hints.
 - Each suspect has a different weapon and a different place.
 
@@ -55,9 +57,9 @@ Read this before writing or changing any case, daily or practice. When a player 
 
 These can be checked by code:
 
-- [ ] There's exactly one solution.
+- [ ] There's exactly one solution. With four suspects, exactly one for the killer.
 - [ ] Every clue is needed: take any one away and the killer or their weapon is no longer certain.
-- [ ] No clue ties two tiles together by itself (daily cases).
+- [ ] No clue ties two tiles together by itself (except practice cases 1 to 3).
 - [ ] No clue contains a name from its own tiles.
 - [ ] No person appears in two cases.
 - [ ] Everything fits on a 320px-wide phone.
@@ -83,7 +85,7 @@ Before writing new cases, look at the `cases` report in Supabase: Table Editor, 
 
 ## Practice cases
 
-These are in `cases.js`, since they can be public. If you replace them, change the name in `BESTS` in `index.html`, so old times don't show up on new cases.
+These are in `cases.js`, since they can be public. If you replace them, change the name in `BESTS` in `index.html`, so old times don't show up on new cases. Times for cases that didn't change can be carried over there.
 
 ## Add a case
 
@@ -91,4 +93,4 @@ How a case is written in code is explained at the top of `cases.js`, but **don't
 
 Upcoming cases go in `cases.json` in the private backups repo: `n` is the case number and `data` is the case as JSON. Pushing that file sends every case that isn't out yet to the game's database. Case 1 was December 23, 2026, so case 37 is January 28, 2027. Don't skip a number.
 
-Each case comes out by itself when its day starts somewhere in the world, at 10:00 UTC the day before. GitHub adds it to the site shortly after. Don't change a case once it's out.
+Each case comes out by itself when its day starts somewhere in the world, at 10:00 UTC the day before. GitHub adds it to the site shortly after. Don't change a case once it's out, because people's times would no longer compare. Cases 10 and 11 are the exceptions: their clues were replaced on January 1, with the same answers.

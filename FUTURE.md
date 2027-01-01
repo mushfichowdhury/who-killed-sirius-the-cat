@@ -20,7 +20,8 @@ Leave the `cktc-` names in the code alone. They're where players' progress is sa
 - [x] **Upcoming cases are private.** They're in the database and come out on their day.
 - [x] **The rules for writing cases** are all in [CASES.md](CASES.md). Read it before writing new ones, and add anything players trip over.
 - [x] **A private report on each case,** showing which were clear, confusing, slow or too easy. See the end of [CASES.md](CASES.md).
-- [ ] **Count people who give up,** and save what they got wrong. The report only sees people who finish.
+- [x] **Count people who give up.** The report shows how many started and didn't finish, from January 1, 2027.
+- [ ] **Save what people got wrong,** to see which clue confused them.
 - [x] **Streaks.** Days in a row with that day's own case solved.
 - [x] **Past cases,** which don't extend a streak.
 - [x] **Outfits for Sirius** at 3, 7, 14, 30 and 100 cases solved. Today's and past cases count. Practice and replays don't.
@@ -40,8 +41,8 @@ Leave the `cktc-` names in the code alone. They're where players' progress is sa
 ## Keeping it safe
 
 - [x] **Weekly backups** of the scores and every case, kept in the database for eight weeks.
-- [ ] **A backup outside Supabase,** in case the whole project is lost.
-- [x] **A privacy note** on the start screen. If someone asks for their scores to be deleted, delete the rows in `results` with their ID. Backup copies disappear within 90 days. Update it whenever the game saves something new, and before adding ads or sign-in.
+- [x] **A backup outside Supabase,** every Monday in a private repo, kept for 90 days.
+- [x] **A privacy note** on the start screen. If someone asks for their scores to be deleted, delete the rows in `results` and `starts` with their ID. Backup copies disappear within 90 days. Update it whenever the game saves something new, and before adding ads or sign-in.
 
 ## Accounts
 

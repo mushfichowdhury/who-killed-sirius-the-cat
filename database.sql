@@ -28,11 +28,14 @@ create table private.cases (
 -- How many scores each network has sent. who is a scrambled address: the scrambling key changes daily and both are deleted each night.
 create table private.salts (day date primary key, salt text not null default gen_random_uuid()::text);
 create table private.traffic (who text not null, hour timestamptz not null, saves int not null default 0, calls int not null default 0, primary key (who, hour));
-create table private.backups (taken_at timestamptz primary key default now(), results jsonb not null, cases jsonb not null);
+create table private.backups (taken_at timestamptz primary key default now(), results jsonb not null, cases jsonb not null, starts jsonb not null default '[]');
+-- Who started each case, to see how many give up. Random IDs only.
+create table private.starts (case_key text not null, player uuid not null, started_at timestamptz not null default now(), primary key (case_key, player));
 alter table private.cases enable row level security;
 alter table private.salts enable row level security;
 alter table private.traffic enable row level security;
 alter table private.backups enable row level security;
+alter table private.starts enable row level security;
 
 -- How many cases are out: a new one each time a day starts in the earliest time zone (UTC+14).
 create function private.out_so_far() returns int language sql stable set search_path = '' as
@@ -109,11 +112,27 @@ end $$;
 revoke all on function public.submit_result(text, uuid, int, int, int, int) from public;
 grant execute on function public.submit_result(text, uuid, int, int, int, int) to anon, authenticated;
 
+-- Called when someone presses Start on a daily case they haven't solved.
+create function public.start_case(p_case text, p_player uuid) returns void language plpgsql security definer set search_path = '' as $$
+begin
+  perform private.count_visit(false);
+  if p_player is null or p_case is null or p_case !~ '^case-[1-9][0-9]{0,4}$'
+     or not exists (select from private.cases k where k.n = substr(p_case, 6)::int and k.n <= private.out_so_far()) then
+    raise exception 'No such case.' using errcode = 'PT400';
+  end if;
+  insert into private.starts (case_key, player)
+  select p_case, p_player where not exists (select from public.results where case_key = p_case and player = p_player)
+  on conflict do nothing;
+end $$;
+revoke all on function public.start_case(text, uuid) from public;
+grant execute on function public.start_case(text, uuid) to anon, authenticated;
+
 -- Weekly backup of the scores and every case. Keeps the last eight.
 create function private.take_backup() returns void language sql set search_path = '' as $$
-  insert into private.backups (results, cases) values (
+  insert into private.backups (results, cases, starts) values (
     coalesce((select jsonb_agg(to_jsonb(r) order by r.created_at) from public.results r), '[]'),
-    coalesce((select jsonb_agg(to_jsonb(k) order by k.n) from private.cases k), '[]'));
+    coalesce((select jsonb_agg(to_jsonb(k) order by k.n) from private.cases k), '[]'),
+    coalesce((select jsonb_agg(to_jsonb(s) order by s.started_at) from private.starts s), '[]'));
   delete from private.backups where taken_at not in (select taken_at from private.backups order by taken_at desc limit 8);
 $$;
 create extension if not exists pg_cron;
@@ -130,12 +149,18 @@ create schema reports;
 revoke all on schema reports from public, anon, authenticated;
 create view reports.cases with (security_invoker = true) as
 with solves as (
-  select case_key, secs, wrong, accused,
+  select case_key, secs, wrong, accused, substring(case_key from '[0-9]+$')::int as n,
          row_number() over (partition by player order by created_at, case_key) > 1 as regular,
          case when wrong > 1 then 6 else width_bucket(secs, array[30, 60, 120, 210, 360]) end as cat
   from public.results
 ), usual as (
-  select percentile_disc(0.5) within group (order by secs) as secs from solves where regular
+  -- cases got harder from case 12 on, so compare with those once there are any
+  select coalesce(percentile_disc(0.5) within group (order by secs) filter (where n >= 12),
+                  percentile_disc(0.5) within group (order by secs)) as secs from solves where regular
+), begun as (
+  select s.case_key, count(*) as started, count(r.player) as finished
+  from private.starts s left join public.results r using (case_key, player)
+  where r.player is not null or s.started_at < now() - interval '1 hour' group by 1
 ), per_case as (
   select case_key, count(*) as players, count(*) filter (where regular) as regulars,
          percentile_disc(0.5) within group (order by secs) as mid_all,
@@ -149,19 +174,21 @@ with solves as (
   from solves group by case_key
 )
 select substring(case_key from '[0-9]+$')::int as "case",
-       case when regulars < 20 then 'Too few regulars to say'
+       case when started >= 20 and 100.0 * finished / started < 70 then 'Many gave up: too hard or confusing'
+            when coalesce(regulars, 0) < 20 then 'Too few regulars to say'
             when first_try < 70 or lost > 15 then 'Check the clues: many wrong accusations'
             when mid > usual.secs * 1.5 then 'Slow: maybe a clue is unclear'
             when mid < usual.secs * 0.6 then 'Quick: maybe the answer is too obvious'
             else 'Good' end as verdict,
-       players, regulars,
+       coalesce(players, 0) as players, coalesce(regulars, 0) as regulars,
+       started, started - finished as gave_up, round(100.0 * finished / started) as finished_pct,
        to_char(make_interval(secs => mid_all), 'FMHH24:MI:SS') as typical_time_everyone,
        to_char(make_interval(secs => mid), 'FMHH24:MI:SS') as typical_time_regulars,
        round(first_try) as regulars_right_first_try_pct,
        accused as first_accusations,
        round(c0) as cat_burglar_pct, round(c1) as top_cat_pct, round(c2) as curious_cat_pct, round(c3) as cool_cat_pct,
        round(c4) as cat_nap_pct, round(c5) as house_cat_pct, round(c6) as alley_cat_pct
-from per_case cross join usual
+from per_case full join begun using (case_key) cross join usual
 order by 1;
-comment on view reports.cases is 'How each case is going, for checking how well it was written. Regulars have solved at least one case before. first_accusations follows the suspect order in cases.js.';
+comment on view reports.cases is 'How each case is going. Regulars have solved at least one case before. started and gave_up count from January 1, 2027, after an hour without finishing. first_accusations follows the suspect order in the case.';
 revoke all on reports.cases from public, anon, authenticated;

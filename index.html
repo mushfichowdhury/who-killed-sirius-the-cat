@@ -103,7 +103,7 @@ section{flex:1;display:flex;flex-direction:column;min-height:0}
 .links #mr{left:8px}
 #hnote{display:block;margin:2px auto calc(-10px - min(env(safe-area-inset-bottom),6px));padding:8px 14px;font:500 14px/1 Sofia,sans-serif;color:#cfc6bb;text-decoration:underline;text-underline-offset:3px}
 #note{--ch:56px}#note h2{font:900 clamp(28px,9vw,40px)/1 Lond,Impact,sans-serif;padding:16px 16px 8px}#note .strips{flex:1;min-height:0;overflow-y:auto;padding:4px 14px 10px;display:flex;flex-direction:column;justify-content:space-evenly;gap:.35em;font-size:calc(17px*var(--r,1))}#note p{background:var(--w);padding:.47em .7em .53em;font-size:1em;line-height:1.3;font-weight:500}#note p b{font-weight:800}#note a{color:inherit;text-underline-offset:3px}#note .body{padding:8px 14px calc(14px + env(safe-area-inset-bottom))}
-#res{--ch:72px}.hat #cover{padding-bottom:16px}.hat .rules{padding-bottom:calc(8px + var(--ch)*.2)}@media(max-height:720px){.four{--ch:62px}.four #clues{padding:5px 12px 0}.four #msg{min-height:34px}}@media(max-height:660px){.four{--ch:30px}.four #clues{gap:2px;padding:2px 8px 13px}.four #clues button{padding:3px 8px 4px}.four #msg{min-height:32px}.four #board{--h:41px}}@media(max-height:600px){.four #board{--h:38px}.four #msg{font-size:15px}}#res .big{letter-spacing:.01em}#res #cover{text-align:center}#res .title{justify-content:center}#cmp{min-height:1.05em;white-space:normal!important}
+#res{--ch:72px}.hat #cover{padding-bottom:16px}.hat .rules{padding-bottom:calc(8px + var(--ch)*.2)}@media(max-height:720px){.four{--ch:62px}.four #clues{padding:5px 12px 0}.four #msg{min-height:34px}}@media(max-height:660px){#clues{gap:3px;padding:3px 10px 2px}#clues button{padding-top:4px;padding-bottom:5px}}@media(max-height:660px){.four{--ch:30px}.four #clues{gap:2px;padding:2px 8px 13px}.four #clues button{padding:3px 8px 4px}.four #msg{min-height:32px}.four #board{--h:41px}}@media(max-height:600px){.four #board{--h:38px}.four #msg{font-size:15px}}#res .big{letter-spacing:.01em}#res #cover{text-align:center}#res .title{justify-content:center}#cmp{min-height:1.05em;white-space:normal!important}
 /* how many players got each title; yours is the bright one */
 #bars{margin:6px 0 9px;display:grid;gap:clamp(3px,.75dvh,6px);font-size:14px;line-height:1.1;color:#cfc6bb}.bar{display:grid;grid-template-columns:max(78px,5.6em) 84px 1fr;gap:8px;align-items:center;white-space:nowrap}
 .bar b{font:400 17px/1 Lond,Impact,sans-serif}.bar small{font-size:14px;font-variant-numeric:tabular-nums}.bar i{font-style:normal;display:flex;align-items:center;gap:6px;min-width:0;height:17px;font-variant-numeric:tabular-nums}
@@ -195,7 +195,7 @@ section{flex:1;display:flex;flex-direction:column;min-height:0}
 <section id="wear" hidden></section>
 <section id="drills" hidden></section>
 </main>
-<script src="cases.js?v=7affe753"></script>
+<script src="cases.js?v=a6f132a4"></script>
 <script>
 /* You're scored on time, and the nine lives show it running out. Lives come from a hidden 900 (100 each):
    15 seconds to read, then it drains, fast at first and slower later, never below one life.
@@ -220,10 +220,13 @@ const asked={};
 // one answer is good for two minutes, so opening your results right after solving doesn't wait again
 function rank(i){const a=asked[i],f=firsts[i],id=f?`${f.t}/${f.w}`:'';if(a&&a.id===id&&Date.now()-a.at<12e4)return a.got;
   const got=ask(i);asked[i]={id,at:Date.now(),got};got.then(o=>{if(!o&&asked[i]&&asked[i].got===got)delete asked[i]});return got}
+const playerId=()=>{let me=localStorage.getItem(SK+'player');if(!me){me=crypto.randomUUID();localStorage.setItem(SK+'player',me)}return me};
+// count who starts a daily case, to see how many give up
+function began(i){if(location.hostname!=='mushfichowdhury.github.io')return;
+  try{fetch(DB+'start_case',{method:'POST',keepalive:true,headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_case:`case-${i+1}`,p_player:playerId()})}).catch(()=>{})}catch(_){}}
 async function ask(i){
   const f=firsts[i];if(!f||f.t==null)return null;if(location.hostname!=='mushfichowdhury.github.io')return null;
-  try{let me=localStorage.getItem(SK+'player');if(!me){me=crypto.randomUUID();localStorage.setItem(SK+'player',me)}
-    const x=await fetch(DB+'submit_result',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_case:`case-${i+1}`,p_player:me,p_lives:f.l,p_secs:f.t,p_wrong:f.w||0,p_accused:f.a??null}),signal:AbortSignal.timeout(8000)});
+  try{const me=playerId(),x=await fetch(DB+'submit_result',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_case:`case-${i+1}`,p_player:me,p_lives:f.l,p_secs:f.t,p_wrong:f.w||0,p_accused:f.a??null}),signal:AbortSignal.timeout(8000)});
     if(!x.ok)return null;const o=await x.json();const all=store.get();if(all[i]&&!all[i].s){all[i].s=1;store.put(all);if(firsts[i])firsts[i].s=1}return o}catch(_){return null}}
 /* Each case is added to the site when its day starts somewhere in the world. If this page is older than today's case, ask the database for it. */
 let hunting='',hunted=0;
@@ -322,7 +325,7 @@ function say(h){$('#msg').innerHTML=`<span>${h}</span>`}
 function clues(){$('#clues').innerHTML=K_().c.map(c=>c.replace(/ \{.*?\}/g,'')).map((c,i)=>`<button data-i="${i}" aria-pressed="${crossed.has(i)}" class="${i===K_().c.length-1?'end ':''}${crossed.has(i)?'x':''}">${c}</button>`).join('');squeeze()}
 // text as big as fits, so tall phones aren't left with a band of empty yellow
 function grow(e,max){let q=max;do e.style.setProperty('--r',q.toFixed(2));while(e.scrollHeight>e.clientHeight&&(q-=.02)>.74)}
-function squeeze(){const e=$('#clues'),b=[...e.children],c=getComputedStyle(e),room=e.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom);let q=innerHeight>=760?1.16:1;const need=()=>b.reduce((a,p)=>a+p.offsetHeight,0)+(b.length-1)*parseFloat(c.gap);e.style.setProperty('--q',q);while(need()>room&&parseFloat(getComputedStyle(b[0]).fontSize)>13.7){q-=.02;e.style.setProperty('--q',q)}}
+function squeeze(){const e=$('#clues'),b=[...e.children],c=getComputedStyle(e),room=e.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom);let q=innerHeight>=760?1.16:1;const need=()=>b.reduce((a,p)=>a+p.offsetHeight,0)+(b.length-1)*parseFloat(c.gap);e.style.setProperty('--q',q);while(need()>room&&parseFloat(getComputedStyle(b[0]).fontSize)>13.1){q-=.02;e.style.setProperty('--q',q)}}
 function act(){const s=$('#side'),m=$('#main'),loose=mode==='tie'&&!(sel&&of(sel.c,sel.i));m.className='';m.disabled=false;s.hidden=loose;$('#reset').hidden=!groups.length;$('.act').classList.toggle('solo',loose);
   if(mode==='confirm'){s.innerHTML='Back';m.textContent='Accuse';m.className='red'}
   else if(mode==='pick'){s.innerHTML='Back';m.textContent='Tap the guilty row';m.disabled=true}
@@ -374,7 +377,8 @@ function start(i){k=i;firsts=store.get();practice=isDrill(i)||firsts[i]!=null;co
   if(on){t0=o.t0;time=o.time||0;wrong=o.wrong||0;first=o.first??null;openedOn=o.on??-1;clock();
     if(Array.isArray(o.groups)&&Array.isArray(o.order)&&o.order.length===3&&o.order.every(a=>a.length===n)){groups=o.groups;order=o.order;crossed=new Set(o.crossed)}}
   show('play');$('#play').classList.toggle('four',n>3);$('#exitbox').hidden=!isDrill(i);$('#top span').textContent=isDrill(i)?drillName(i):`Case ${i+1}`;tock(true);
-  say(on?'Welcome back. The clock kept running.':Object.keys(firsts).length?'Tap two things that go together.':n===4?'<b>Start with the first clue.</b>':'Start with the first clue. <b>Tap the two things it ties together.</b>');board();act();clues();look();save()}
+  if(!practice&&!on)began(i);
+  say(on?'Welcome back. The clock kept running.':Object.keys(firsts).length?'Tap two things that go together.':isDrill(i)?n===4?'<b>Start with the first clue.</b>':'Start with the first clue. <b>Tap the two things it ties together.</b>':'Rule things out, then <b>tap two that go together.</b>');board();act();clues();look();save()}
 const show=id=>['home','ready','play','end','why','note','res','past','wear','drills'].forEach(x=>$('#'+x).hidden=x!==id);
 function fit(el,max){const w=el.clientWidth-36;el.querySelectorAll('span').forEach(s=>{if(s.classList.contains('s'))return;s.style.fontSize='100px';s.style.position='absolute';const z=w/s.getBoundingClientRect().width*100;s.style.position='';s.style.fontSize=Math.min(z,max)+'px'})}
 let prize=null,hadBest=null;
@@ -410,7 +414,7 @@ function ready(i,back=home){firsts=store.get();if(!solved(i)&&saved.get()[i])ret
   $('#ready').innerHTML=`<div id="rhead"><h1>Case ${dr?i-DRILL+1:i+1}</h1><span>${dr?'Practice':dateOf(i)}</span></div>
   <div class="rules"><h3>How to play</h3><p>Each suspect had a <b>different weapon</b>, in a <b>different place</b>.</p>
   <p>Clues never name anyone. “The weapon that melts” is <mark>the snowball</mark>.</p>
-  <p>“Nowhere near a pyramid” means it <b>wasn’t</b> in <mark>Egypt</mark>.</p>
+  <p>“Nowhere near a pyramid” means it <b>wasn’t</b> in <mark>Egypt</mark>. Rule out the others, and what’s left is your match.</p>
   <p>Tap two things to tie them together. <b>You only need the killer’s row</b>, not all ${n===4?'twelve':'nine'} tiles.</p>
   <p class="end">The black clue says where Sirius was found. Whoever was there is the killer!</p>
   <div class="aim">Tie the <mark>who</mark>, <mark>what</mark> and <mark>where</mark> to find the right combination to accuse.</div></div>
@@ -426,7 +430,7 @@ function privacy(){phase='note';redo=privacy;show('note');let me='';try{me=local
   const ask='https://github.com/mushfichowdhury/who-killed-sirius-the-cat/issues/new'+(/^[0-9a-f-]{36}$/.test(me)?'?body='+encodeURIComponent(`\n\nMy random ID: ${me}`):'');
   $('#note').innerHTML=`<h2>Privacy</h2><div class="strips" tabindex="0">
   <p><b>No names, emails, ads or tracking.</b> There’s nothing to sign up for.</p>
-  <p><b>Your progress stays in your browser.</b> When you first solve a daily case, your result is saved with a random ID so the game can show how you compare.</p>
+  <p><b>Your progress stays in your browser.</b> When you first play a daily case, the game saves that you started and how you did, with a random ID. That’s how it compares players and spots cases that are too hard.</p>
   <p><b>The game runs on ${to('https://docs.github.com/site-policy/privacy-policies/github-privacy-statement','GitHub')} and ${to('https://supabase.com/privacy','Supabase')}.</b> They can see your internet address, and the game uses it for up to a day to block fake scores.</p>
   <p><b>Questions, or want your scores deleted?</b> ${to(ask,'Leave a message on GitHub')}.</p>
   </div><div class="cat" id="nc"></div><div class="body"><button class="go" id="nb">Back</button></div>`;

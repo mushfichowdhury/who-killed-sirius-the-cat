@@ -8,7 +8,7 @@ Read this before writing or changing any case, daily or practice. When a player 
 
 - Only names nearly everyone knows. Movie, TV, cartoon and storybook characters are great, and so are the most famous people in history.
 - If a friend might ask "who's that?", pick someone else. *Dropped: Tchaikovsky, Phileas Fogg, Maid Marian.*
-- Describe them by the first thing people think of. *Good: "the green ogre", "Luke Skywalker's father". Bad: "the one who melted when she got wet".*
+- Describe them by the first thing people think of. *Good: "the green ogre", "Luke Skywalker's father". Bad: "the one who melted when she got wet", or "the one who nips at your nose" for Jack Frost.* If nobody thinks of one thing right away, pick someone else.
 - Use each person in only one case.
 - No cats, as suspects or in clues. The last clue says "The cat was found…", which has to mean Sirius. *Dropped: the Cheshire Cat, the Cat in the Hat.*
 
@@ -62,7 +62,7 @@ These can be checked by code:
 - [ ] No clue ties two tiles together by itself (except practice cases 1 to 3).
 - [ ] No clue contains a name from its own tiles.
 - [ ] No person appears in two cases.
-- [ ] Everything fits on a 320px-wide phone.
+- [ ] Everything fits on a 320px-wide phone and in a small computer window (about 810 by 830), including when Sirius is wearing a hat.
 
 These need a person to read the case:
 

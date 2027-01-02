@@ -195,7 +195,7 @@ section{flex:1;display:flex;flex-direction:column;min-height:0}
 <section id="wear" hidden></section>
 <section id="drills" hidden></section>
 </main>
-<script src="cases.js?v=c6a59b9d"></script>
+<script src="cases.js?v=a32c141a"></script>
 <script>
 /* You're scored on time, and the nine lives show it running out. Lives come from a hidden 900 (100 each):
    15 seconds to read, then it drains, fast at first and slower later, never below one life.
@@ -327,7 +327,18 @@ function say(h){$('#msg').innerHTML=`<span>${h}</span>`}
 function clues(){$('#clues').innerHTML=K_().c.map(c=>c.replace(/ \{.*?\}/g,'')).map((c,i)=>`<button data-i="${i}" aria-pressed="${crossed.has(i)}" class="${i===K_().c.length-1?'end ':''}${crossed.has(i)?'x':''}">${c}</button>`).join('');squeeze()}
 // text as big as fits, so tall phones aren't left with a band of empty yellow
 function grow(e,max){let q=max;do e.style.setProperty('--r',q.toFixed(2));while(e.scrollHeight>e.clientHeight&&(q-=.02)>.74)}
-function squeeze(){const e=$('#clues'),b=[...e.children],c=getComputedStyle(e),room=e.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom);let q=innerHeight>=760?1.16:1;const need=()=>b.reduce((a,p)=>a+p.offsetHeight,0)+(b.length-1)*parseFloat(c.gap);e.style.setProperty('--q',q);while(need()>room&&parseFloat(getComputedStyle(b[0]).fontSize)>13.1){q-=.02;e.style.setProperty('--q',q)}}
+// Fits the clues between the header and the cat. Each step only goes as far as it has to: slightly smaller text, then a smaller
+// cat, then tighter strips, then the smallest text. Hats stick out above the cat, so they get room of their own.
+const HATS={party:.2,detective:.1,crown:.15};
+function squeeze(){const e=$('#clues'),b=[...e.children],cat=$('#pc');if(!b.length||!e.clientHeight)return;cat.style.removeProperty('--ch');b.forEach(p=>p.style.padding='');
+  const c=getComputedStyle(e),s=getComputedStyle(b[0]),top=parseFloat(s.paddingTop),low=parseFloat(s.paddingBottom),gap=parseFloat(c.gap),big=cat.offsetHeight,hat=HATS[wearing]||.03,
+    all=e.clientHeight+big-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom);let q=innerHeight>=760?1.16:1,ch=big,t=1;
+  const over=()=>b.reduce((a,p)=>a+p.offsetHeight,0)+(b.length-1)*gap+2>all-ch*(1+hat),
+    text=min=>{while(over()&&parseFloat(s.fontSize)>min){q-=.02;e.style.setProperty('--q',q)}},
+    shrink=min=>{while(over()&&ch>min)ch=Math.max(min,ch-2)},
+    tighten=min=>{while(over()&&t>min){t-=.1;b.forEach(p=>{p.style.paddingTop=top*t+'px';p.style.paddingBottom=low*t+'px'})}};
+  e.style.setProperty('--q',q);text(17.5);shrink(Math.min(big,Math.max(44,big*.62)));text(16);tighten(.7);shrink(Math.min(big,48));text(14);tighten(.4);shrink(Math.min(big,30));text(12.5);
+  if(ch<big)cat.style.setProperty('--ch',ch+'px')}
 function act(){const s=$('#side'),m=$('#main'),loose=mode==='tie'&&!(sel&&of(sel.c,sel.i));m.className='';m.disabled=false;s.hidden=loose;$('#reset').hidden=!groups.length;$('.act').classList.toggle('solo',loose);
   if(mode==='confirm'){s.innerHTML='Back';m.textContent='Accuse';m.className='red'}
   else if(mode==='pick'){s.innerHTML='Back';m.textContent='Tap the guilty row';m.disabled=true}
